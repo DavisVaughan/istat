@@ -10,7 +10,7 @@ list_i_stat(lang = "ita")
 \item{lang}{language parameter for labels ("ita" for Italian, "eng" for English)}
 }
 \value{
-It returns the complete list of available data sets from I.Stat with their id and name.
+It returns the complete list of available data sets from I.Stat with their ids and names.
 }
 \description{
 Obtain the complete list of available data sets (source: I.Stat)

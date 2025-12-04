@@ -2,46 +2,56 @@
 % Please edit documentation in R/get_istatdata.R
 \name{get_istatdata}
 \alias{get_istatdata}
-\title{Download data set by agencyId, id and version (source: IstatData)}
+\title{Download data set by id (source: IstatData)}
 \usage{
-get_istatdata(agencyId,
-             dataset_id,
-             version,
-             start=NULL,
-             end=NULL,
-             recent=FALSE,
-             csv=FALSE,
-             xlsx=FALSE)
+get_istatdata(id_dataset,
+                     start_period = NULL,
+                     end_period = NULL,
+                     recent = FALSE,
+                     csv = FALSE,
+                     xlsx = FALSE,
+                     lang = "both",
+                     cache = TRUE,
+                     update_cache=FALSE,
+                     compress_file = TRUE,
+                     cache_dir = "cache_dir")
 }
 \arguments{
-\item{agencyId}{data set agencyId}
+\item{id_dataset}{Data set id.}
 
-\item{dataset_id}{data set id}
+\item{start_period}{Time value for the start (NULL by default).}
 
-\item{version}{data set version}
+\item{end_period}{Time value for the end (NULL bu default).}
 
-\item{start}{Time value for the start (NULL by default)}
+\item{recent}{FALSE by default, if TRUE, the function retrieves data from last 10 years.}
 
-\item{end}{Time value for the end (NULL bu default)}
+\item{csv}{FALSE by default, if TRUE, the function saves the data set to directory as .csv.}
 
-\item{recent}{False by default, if TRUE, the function retrieves data from last 10 years}
+\item{xlsx}{FALSE by default, if TRUE, the function saves the data set to directory as .xlsx.}
 
-\item{csv}{False by default, if TRUE, the function saves the data set to directory as .csv}
+\item{lang}{Language parameter for labels ("ita" for Italian, "eng" for English).}
 
-\item{xlsx}{False by default, if TRUE, the function saves the data set to directory as .xlsx}
+\item{cache}{TRUE by default. If FALSE, the function retrieve the data set without caching.}
+
+\item{update_cache}{FALSE by default. If TRUE, the cache is updated.}
+
+\item{compress_file}{TRUE by default. It compresses the RDS file in caching.}
+
+\item{cache_dir}{By default it saves the cache directory into the current working directory.}
 }
 \value{
 It returns data set as data.frame. It can be saved to environment or as .csv/.xlsx.
 }
 \description{
 Download data sets from IstatData (new ISTAT provider). Alternatively, use get_i_stat to download data sets from I.Stat (old ISTAT provider).
-Note that in this first version of the package, only get_i_stat allows you to download variable labels, while get_istatdata has not this functionality yet.
-The parameters "agencyId","dataset_id" and "version" to download the data sets can be found using list_istatdata function or search_istatdata function.
+The parameters "id_dataset" to download the data sets can be found using list_istatdata function or search_istatdata function.
 }
 \note{
 Downloading may take some time. Future versions will speed up the process.
 }
 \examples{
-\donttest{get_istatdata("IT1", "12_60_DF_DCCV_CONSACQUA_2" , "1.0",recent = TRUE)}
-\donttest{get_istatdata("IT1", "12_60_DF_DCCV_CONSACQUA_2" , "1.0", start = 2015, end = 2018)}
+\dontrun{get_istatdata("12_60_DF_DCCV_CONSACQUA_2" , 
+                                  start_period = 2015, 
+                                  end_period = 2018, 
+                                  cache = FALSE)}
 }

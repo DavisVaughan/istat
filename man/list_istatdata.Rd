@@ -10,7 +10,7 @@ list_istatdata(lang = "ita")
 \item{lang}{language parameter for labels ("ita" for Italian, "eng" for English)}
 }
 \value{
-It returns the complete list of available data sets from IstatData with their agencyId, id, version and name.
+It returns the complete list of available data sets from IstatData with their ids and names.
 }
 \description{
 Obtain the complete list of available data sets (source: IstatData)

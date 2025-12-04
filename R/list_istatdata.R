@@ -4,17 +4,39 @@
 #'
 #' @param lang language parameter for labels ("ita" for Italian, "eng" for English)
 #'
-#' @return It returns the complete list of available data sets from IstatData with their agencyId, id, version and name.
+#' @return It returns the complete list of available data sets from IstatData with their ids and names.
 #' @export
 #'
 #' @examples \donttest{list_istatdata()}
 list_istatdata <- function(lang = "ita") {
-  link <- "https://esploradati.istat.it/SDMXWS/rest/dataflow"
-  istat.fl <- rsdmx::readSDMX(link)
-  istat.fl <- as.data.frame(istat.fl)
-  
+
+    if (!curl::has_internet()) {
+      message(
+        "No Internet connection available."
+      )
+      return(invisible(NULL))
+    }
+
+    istat.fl <- tryCatch(
+      rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow"),
+      error = function(e) {
+        message(
+          "The server is currently unavailable or has changed.\n",
+          "Details: ", conditionMessage(e), "\n",
+          "Please try again later."
+        )
+        return(NULL)
+      }
+    )
+    
+    if (is.null(istat.fl)) {
+      return(invisible(NULL))
+    }
+    
+    istat.fl <- as.data.frame(istat.fl)
+    
   # removal of unavailable datasets
-  istat.fl <- istat.fl %>% 
+  istat.fl <- istat.fl %>%
      filter(!id %in% c("152"
     #                   "111_263_DF_DCSC_FIDIMPRMAN_11"
     #                   ,"111_263_DF_DCSC_FIDIMPRMAN_12"
@@ -203,9 +225,7 @@ list_istatdata <- function(lang = "ita") {
                       ,"DF_DIFF_REPORT"
                       ,"DF_TEST_DCIS_ABORTISPONTL"))
 
-  agencyId <- istat.fl$agencyID
   ID <- istat.fl$id
-  version <- istat.fl$version
 
   if (lang == "ita") {
     if ("Name.it" %in% colnames(istat.fl)) {
@@ -223,8 +243,7 @@ list_istatdata <- function(lang = "ita") {
     stop("Wrong language parameter. Select 'ita' for Italian or 'eng' for English.")
   }
 
-  Data <- data.frame(agencyId, ID, version, Name)
+  Data <- data.frame(ID, Name)
 
   return(Data)
 }
-

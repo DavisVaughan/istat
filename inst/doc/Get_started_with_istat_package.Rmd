@@ -1,10 +1,10 @@
 ---
 title: <span style="color:navy">Get started with istat package</span>
 author: "Alissa Lelli, Elena Gradi"
-output:   
-    rmarkdown::html_vignette:
+output: 
+  rmarkdown::html_vignette:
     toc: true         
-    toc_depth: 2  
+    toc_depth: 2     
 vignette: >
   %\VignetteIndexEntry{Get started with istat package}
   %\VignetteEngine{knitr::rmarkdown}
@@ -26,7 +26,11 @@ library(istat)
 
 *istat* package allows you to obtain data from **Istat** databases within R environment. As of September 2024, there are 2 sources of data: ***I.Stat*** and ***IstatData***. Istat is replacing *I.Stat* with *IstatData* platform, but *I.Stat* can still be used as a source. Searching and downloading data sets from the new platform allows you to have access to more data sets (they can be found at <https://esploradati.istat.it/databrowser/>). This package allows you to search, get, filter and plot data sets. It will follow the explanation of provider related functions, then the explanation of filter and plot functions and lastly ***shinyIstat*** will be introduced.
 
-Note that, when using *get_i_stat* or *get_istatdata*, the function may take some time to download datasets.
+Note that, when using *get_i_stat* or *get_istatdata*, the function may take some time to download data sets.
+
+### [UPDATE 1.1.0 - December 2025]{style="color:navy"}
+
+The functions *list_istatdata* and *search_istatdata* have been updated but they work in the same way as the previous version, while *get_istatdata* has been updated and it now requires less parameters: there is no need to specify the ***version*** and the ***agencyId*** anymore and it works just like *get_i_stat* function. Moreover, the website dati.istat.it has been dismissed, but it is still possible to retrieve data from this provider. We do not know if and when it will not be possible anymore thus we recommend to rely on the new functions (*\_istatdata*). Lastly, all of the functions accessing ISTAT web services have been updated to fail gracefully when Internet resources are unavailable or have changed, with informative messages.
 
 ## [I.Stat]{style="color:navy"}
 
@@ -44,7 +48,6 @@ This function allows you to obtain the complete list of available I.Stat data, w
 
 ``` r
 head(list_i_stat(lang = "eng"))
-
 #> [rsdmx][INFO] Fetching 'http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/' 
 #>        ID                                                        Name
 #> 1 101_1015                                                       Crops
@@ -63,7 +66,6 @@ If you are looking for a specific data set, you can search it by keywords. Let's
 
 ``` r
 search_i_stat("water", lang = "eng")
-
 #>[rsdmx][INFO] Fetching 'http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/' 
 #>      id       name                                 
 #> [1,] "12_323" "Urban wastewater treatment plants"  
@@ -87,17 +89,23 @@ get_i_stat(id_dataset = "12_60",
 
 This code downloads the entire data set, without any filter, but you can customize it through the parameters of the function:
 
--   ***id_dataset***: data set **id** found through *list_i_stat* or *search_i_stat*.
-
 -   ***start_period***: time value for the start (NULL by default).
 
 -   ***end_period***: time value for the end (NULL bu default).
 
--   ***recent***: false by default, if TRUE, the function retrieves data from last 10 years.
+-   ***recent***: FALSE by default, if TRUE, the function retrieves data from last 10 years.
 
--   ***csv*** or ***xlsx***: false by default, if TRUE, the function saves the data set to directory as .csv/.xlsx.
+-   ***csv*** or ***xlsx***: FALSE by default, if TRUE, the function saves the dataset to directory as .csv/.xlsx.
 
 -   ***lang***: language parameter for labels ("ita" for Italian, "eng" for English).
+
+-   ***cache***: TRUE by default. If FALSE, the function retrieves the data set without caching.
+
+-   ***update_cache***: FALSE by default. If TRUE, the cache is updated.
+
+-   ***compress_file***: TRUE by default. It compresses the RDS file in caching.
+
+-   ***cache_dir***: by default it saves the cache directory into the current working directory.
 
 Note that if *recent* is TRUE, then both *start_period* and *end_period* has to be NULL, and viceversa.
 
@@ -111,25 +119,22 @@ Note that if *recent* is TRUE, then both *start_period* and *end_period* has to 
 
 -   *get_istatdata*
 
-Notice that in this first version data set are retrieved through URL. For this reason, *list_istatdata* and *search_istatdata* will provide *agencyId* and *version* in addition to *ID* and *name*, that will be needed to download a data set through *get_istatdata*.
-
 ### [list_istatdata]{style="color:navy"}
 
-This function allows you to obtain the complete list of available *IstatData* data, with their *agencyID*, *ID, version* and *name*. Default language is Italian ("ita"), but you can also select English as follows:
+This function allows you to obtain the complete list of available *IstatData* data, with their *ID* and *name*. Default language is Italian ("ita"), but you can also select English as follows:
 
 ``` r
 head(list_istatdata(lang = "eng"))
-
-#>   agencyId                               ID version                                   Name
-#> 1      IT1                         101_1015     1.0                                  Crops
-#> 2      IT1  101_1015_DF_DCSP_COLTIVAZIONI_1     1.0              Areas and production -...
-#> 3      IT1 101_1015_DF_DCSP_COLTIVAZIONI_10     1.0                        Sowing forecast
-#> 4      IT1  101_1015_DF_DCSP_COLTIVAZIONI_2     1.0             Areas and production - ...
-#> 5      IT1                         101_1030     1.0      PDO, PGI and TSG quality products
-#> 6      IT1        101_1030_DF_DCSP_DOPIGP_1     1.0                    Operators by sector
+          ID                                         Name                  
+#> 1 101_1015                                           Crops    
+#> 2 101_1015_DF_DCSP_COLTIVAZIONI_1                    Areas and production - overall data
+#> 3 101_1015_DF_DCSP_COLTIVAZIONI_10                   Sowing forecast
+#> 4 101_1015_DF_DCSP_COLTIVAZIONI_2                    Areas and production - overall data - provinces
+#> 5 101_1030                                           PDO, PGI and TSG quality products
+#> 6 101_1030_DF_DCSP_DOPIGP_1                          Operators by sector
 ```
 
-If you find the data that you were looking for, take note of its ***agencyId***, ***ID*** and ***version***: you will need them to download it through *get_istatdata*.
+If you find the data that you were looking for, take note of its ***ID***: you will need it to download it through *get_istatdata*.
 
 ### [search_istatdata]{style="color:navy"}
 
@@ -137,52 +142,59 @@ If you are looking for a specific data set, you can search it by keywords. Let's
 
 ``` r
 search_istatdata("water", lang = "eng")
-
-#>      agencyId       id                   version   name
-#> [1,] "IT1" "12_323_DF_DCCV_IMPDEP_1"        "1.0" "Urban wastewater treatment plants(...)"
-#> [2,] "IT1" "12_323_DF_DCCV_IMPDEP_2"        "1.0" "Urban wastewater treatment plants(...)" 
-#> [3,] "IT1" "12_340_DF_DCCV_PRELACQ_1"       "1.0" "Water abstraction for drinkable use"
-#> [4,] "IT1" "12_60_DF_DCCV_CONSACQUA_2"      "1.0" "Public water supply use(...)"
-#> [5,] "IT1" "18_635_DF_DCCV_CENERG_8"        "1.0" "Water system-availability (...)"
-#> [6,] "IT1" "18_635_DF_DCCV_CENERG_9"        "1.0" "Water system-Type (...)"
-#> [7,] "IT1" "609_1_DF_DCCV_URBANENV_1"       "1.0" "Water - consumption" 
-#> [8,] "IT1" "609_1_DF_DCCV_URBANENV_2"       "1.0" "Water - rationing"
-#> [9,] "IT1" "82_87_DF_DCCV_AVQ_FAMIGLIE_19"  "1.0" "House costs, water and other (...)" 
-#>[10,] "IT1" "83_85_DF_DCCV_AVQ_PERSONE1_211" "1.0" "Water and carbonate beverages (...)"
-#>[11,] "IT1" "83_85_DF_DCCV_AVQ_PERSONE1_212" "1.0" "Water and carbonate beverages (...)"
-#>[12,] "IT1" "83_85_DF_DCCV_AVQ_PERSONE1_213" "1.0" "Water and carbonate beverages (...)"
-#>[13,] "IT1" "83_85_DF_DCCV_AVQ_PERSONE1_214" "1.0" "Water and carbonate beverages (...)"
-#>[14,] "IT1" "9_951_DF_DCCV_CAVE_MIN_4"       "1.0" "Natural mineral waters extracted (...)"
+#> 
+#>      id                                                    name     
+#> [1,] "12_323_DF_DCCV_IMPDEP_1"          "Urban wastewater treatment plants - reg."
+#> [2,] "12_323_DF_DCCV_IMPDEP_2"          "Urban wastewater treatment plants - ato"
+#> [3,] "12_340_DF_DCCV_PRELACQ_1"         "Water abstraction for drinkable use"
+#> [4,] "12_60_DF_DCCV_CONSACQUA_2"        "Public water supply use - municipalities"
+#> [5,] "18_635_DF_DCCV_CENERG_8"          "Water system - availability, type and source - reg."
+#> [6,] "18_635_DF_DCCV_CENERG_9"          "Water system - Type of system and energy source"
+#> [7,] "609_1_DF_DCCV_URBANENV_1"         "Water - consumption"
+#> [8,] "609_1_DF_DCCV_URBANENV_2"         "Water - rationing"
+#> [9,] "82_87_DF_DCCV_AVQ_FAMIGLIE_19"    "House costs, water and other problems with the house"
+#>[10,] "83_85_DF_DCCV_AVQ_PERSONE1_211"   "Water and carbonate beverages - age detail"
+#>[11,] "83_85_DF_DCCV_AVQ_PERSONE1_212"   "Water and carbonate beverages - age, educational level"
+#>[12,] "83_85_DF_DCCV_AVQ_PERSONE1_213"   "Water and carbonate beverages - occupational position"
+#>[13,] "83_85_DF_DCCV_AVQ_PERSONE1_214"   "Water and carbonate beverages - regions and type of municipality"
+#>[14,] "9_951_DF_DCCV_CAVE_MIN_4"         "Natural mineral waters extracted for production purposes (in units of weight and volume)"
 ```
 
-You decide that you want to download "*Public water supply use - municipalities*" data set. You will need its ***agencyId***, ***id*** and ***version***, which are, respectively, *"IT1"*, *"12_60_DF_DCCV_CONSACQUA_2"*, and *"1.0"* (this data set will be used as an example).
+You decide that you want to download "*Public water supply use - municipalities*" data set. You will need its ***id***, which is "*12_60_DF_DCCV_CONSACQUA_2*", and it will be used as an example.
 
 ### [get_istatdata]{style="color:navy"}
 
 ``` r
-get_istatdata(agencyId = "IT1",
-              dataset_id = "12_60_DF_DCCV_CONSACQUA_2",
-              version = "1.0",
-              start = NULL,
-              end = NULL,
+get_istatdata(id_dataset = "12_60_DF_DCCV_CONSACQUA_2",
+              start_period = NULL,
+              end_period = NULL,
               recent = FALSE,
               csv = FALSE,
-              xlsx = FALSE)
+              xlsx = FALSE,
+              lang = "both")
 ```
 
 This code downloads the entire data set, without any filter, but you can customize it through the parameters of the function:
 
--   ***agencyId***, ***dataset_id*** and ***version***: data set parameters that can be found through *list_istatdata* or *search_istatdata*.
+-   ***start_period***: time value for the start (NULL by default).
 
--   ***start***: time value for the start (NULL by default).
+-   ***end_period***: time value for the end (NULL bu default).
 
--   ***endì***: time value for the end (NULL bu default).
+-   ***recent***: FALSE by default, if TRUE, the function retrieves data from last 10 years.
 
--   ***recent***: false by default, if TRUE, the function retrieves data from last 10 years.
+-   ***csv*** or ***xlsx***: FALSE by default, if TRUE, the function saves the data set to directory as .csv/.xlsx.
 
--   ***csv*** or ***xlsx***: false by default, if TRUE, the function saves the data set to directory as .csv/.xlsx.
+-   ***lang***: language parameter for labels ("ita" for Italian, "eng" for English).
 
-Note that if *recent* is TRUE, then both *start_period* and *end_period* has to be NULL, and viceversa. Moreover, "lang" parameter can't be specified, since this version of the package can't retrieve IstatData data sets' labels.
+-   ***cache***: TRUE by default. If FALSE, the function retrieves the data set without caching.
+
+-   ***update_cache***: FALSE by default. If TRUE, the cache is updated.
+
+-   ***compress_file***: TRUE by default. It compresses the RDS file in caching.
+
+-   ***cache_dir***: by default it saves the cache directory into the current working directory.
+
+Note that if *recent* is TRUE, then both *start_period* and *end_period* has to be NULL, and viceversa.
 
 ## [Filter your data]{style="color:navy"}
 
@@ -195,7 +207,7 @@ You can filter a data set by selecting the *column(s)* to filter, and then selec
 ``` r
 data(iris)
 filter_istat(iris, columns = "Species", datatype = "setosa")
-
+> filter_istat(iris, columns = "Species", datatype = "setosa")
 #>    Sepal.Length Sepal.Width Petal.Length Petal.Width Species
 #> 1           5.1         3.5          1.4         0.2  setosa
 #> 2           4.9         3.0          1.4         0.2  setosa
@@ -210,8 +222,7 @@ Now, let's filter for more than one column:
 
 ``` r
 data(iris)
-filter_istat(iris, columns = c("Species", "Petal.Length"), datatype = c("setosa", "1.5"))
-
+> filter_istat(iris, columns = c("Species", "Petal.Length"), datatype = c("setosa", "1.5"))
 #>   Sepal.Length Sepal.Width Petal.Length Petal.Width Species
 #> 4           4.6         3.1          1.5         0.2  setosa
 #> 8           5.0         3.4          1.5         0.2  setosa
@@ -231,8 +242,7 @@ filter_istat(iris, columns = c("Species", "Petal.Length"), datatype = c("setosa"
 And for more than one value per column:
 
 ``` r
-filter_istat(iris, columns = c("Species","Petal.Width"),  datatype = list(c("virginica","setosa"), c("0.1","1.9")))
-
+> filter_istat(iris, columns = c("Species","Petal.Width"),  datatype = list(c("virginica","setosa"), c("0.1","1.9")))
 #>     Sepal.Length Sepal.Width Petal.Length Petal.Width   Species
 #> 10           4.9         3.1          1.5         0.1    setosa
 #> 13           4.8         3.0          1.4         0.1    setosa
@@ -253,8 +263,7 @@ Here, the function filtered the data set 'iris' for the values 'virginica' and '
 This function works the same as the previous one, with the difference that in this case you will be guided through the filtering process. An example:
 
 ``` r
-filter_istat_interactive(iris, lang = "eng")
-
+> filter_istat_interactive(iris, lang = "eng")
 #> Available columns:
 #> [1] "Sepal.Length" "Sepal.Width"  "Petal.Length" "Petal.Width"  "Species"     
 #> Enter the column(s) (separated by comma): Petal.Width, Species
@@ -279,64 +288,17 @@ The function ***plot_interactive*** allows you to graphically visualize your dat
 
 -   ***scatter plot***
 
-    ``` r
-    plot_interactive(iris)
-
-    #> > plot_interactive(iris)
-    #> Available plots:
-    #> 1: Scatter Plot
-    #> 2: Bar plot
-    #> 3: Pie chart
-    #> Choose type of plot (1, 2 or 3): 1
-    #> Available variables:
-    #> [1] "Sepal.Length" "Sepal.Width"  "Petal.Length" "Petal.Width"  "Species"     
-    #> Variable X (insert name): Sepal.Length
-    #> Variable Y (insert name): Sepal.Width
-    #> Grouping variable (optional, press enter if not necessary): Species
-    ```
-
 -   ***bar plot***
 
-    ``` r
-    plot_interactive(iris)
-
-    #> Available plots:
-    #> 1: Scatter Plot
-    #> 2: Bar plot
-    #> 3: Pie chart
-    #> Choose type of plot (1, 2 or 3): 2
-    #> Available variables:
-    #> [1] "Sepal.Length" "Sepal.Width"  "Petal.Length" "Petal.Width"  "Species"     
-    #> Variable X (insert name): Species
-    #> Variable Y (insert name): Petal.Length
-    #> Grouping variable (optional, press enter if not necessary): 
-    ```
-
 -   ***pie chart***
-
-    ``` r
-    plot_interactive(iris)
-
-    #> Available plots:
-    #> 1: Scatter Plot
-    #> 2: Bar plot
-    #> 3: Pie chart
-    #> Choose type of plot (1, 2 or 3): 3
-    #> Available variables:
-    #> [1] "Sepal.Length" "Sepal.Width"  "Petal.Length" "Petal.Width"  "Species"     
-    #> Choose the variable for pie chart: Species
-    ```
 
 ## [shinyIstat]{style="color:navy"}
 
 ***shinyIstat*** is a shiny application which integrates the functions of the *istat* package in a user friendly interface. This app aims to provide a useful tool to search, get, filter and plot those data sets. Here are the main features:
 
 -   **List** available data sets or search for data sets using keywords by selecting **Available datasets** in the sidebar. You can choose to use *I.Stat* or *IstatData* as the source.
-
 -   **Download** data sets by providing an *ID* and selecting a date range in **Get dataset**. You can choose to use *I.Stat* or *IstatData* as the source.
-
 -   **Filter** data sets by selecting **Filter**. You can upload a *.xlsx* file or select a data set from the environment.
-
 -   **Visualize** data by selecting **Plots**. You can choose between *scatter plot*, *bar plot* and *pie chart*. Note that this function it's intended to be used with exploratory purpose only.
 
 Use the menu on the left to navigate through the app. Inside each panel you will find further help by simply clicking on the green question marks [**?**]{style="color:green"}.

@@ -1,6 +1,6 @@
 #' Search data sets by keywords (source: IstatData).
 #' @description
-#' Search IstatData data sets by keywords. To download data sets use "get_istatdata" function and insert agencyId, id, version.
+#' Search IstatData data sets by keywords. To download data sets use "get_istatdata" function and insert data set ids.
 #'
 #' @usage search_istatdata(keywords,
 #'                  lang = "ita")
@@ -8,7 +8,7 @@
 #' @param keywords keyword(s) to search data sets
 #' @param lang language parameter for labels ("ita" for Italian, "eng" for English)
 #'
-#' @return It returns a list of data sets containing the keyword(s) with their agencyId, id, version and name.
+#' @return It returns a list of data sets containing the keyword(s) with their ids and names.
 #' @importFrom rsdmx readSDMX
 #' @export
 #' @note
@@ -17,9 +17,30 @@
 #' @examples \donttest{search_istatdata(c( "incidenti", "stradali"))}
 #'\donttest{search_istatdata("population", lang="eng")}
 search_istatdata <- function(keywords, lang = "ita") {
-
-  link <- "https://esploradati.istat.it/SDMXWS/rest/dataflow"
-  istat.fl <- readSDMX(link)
+  
+  if (!curl::has_internet()) {
+    message(
+      "No Internet connection available."
+    )
+    return(invisible(NULL))
+  }
+  
+  istat.fl <- tryCatch(
+    rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow"),
+    error = function(e) {
+      message(
+        "The server is currently unavailable or has changed.\n",
+        "Details: ", conditionMessage(e), "\n",
+        "Please try again later."
+      )
+      return(NULL)
+    }
+  )
+  
+  if (is.null(istat.fl)) {
+    return(invisible(NULL))
+  }
+  
   istat.fl <- as.data.frame(istat.fl)
 
   istat.fl <- istat.fl %>%
@@ -226,16 +247,14 @@ search_istatdata <- function(keywords, lang = "ita") {
   all_matches <- list()
 
   if (length(keywords) == 1) {
-    agencyId <- istat.fl$agencyID[grep(keywords, istat.fl[[name_column]], ignore.case = TRUE)]
     id <- istat.fl$id[grep(keywords, istat.fl[[name_column]], ignore.case = TRUE)]
-    version <- istat.fl$version[grep(keywords, istat.fl[[name_column]], ignore.case = TRUE)]
     name <- istat.fl[[name_column]][grep(keywords, istat.fl[[name_column]], ignore.case = TRUE)]
-    match <- cbind(agencyId,id, version, name)
+    match <- cbind(id, name)
 
     if (nrow(match) == 0 && lang=="ita") {
       message("Non ci sono dataset contenenti la parola chiave inserita.")
     } else if (nrow(match) == 0 && lang=="eng") {
-      message("There are not dataset including that keywords.")
+      message("There are no dataset including that keyword.")
     }
     else {
       match
@@ -244,36 +263,25 @@ search_istatdata <- function(keywords, lang = "ita") {
   } else if (length(keywords) > 1) {
     index_list <- lapply(keywords, function(k) grep(k, istat.fl[[name_column]], ignore.case = TRUE))
     index <- Reduce(intersect, index_list)
-
-    agencyId <- istat.fl$agencyID[index]
     id <- istat.fl$id[index]
-    version <- istat.fl$version[index]
     name <- istat.fl[[name_column]][index]
-    match2 <- data.frame(agencyId, id, version, name, stringsAsFactors = FALSE)
-
-    all_matches <- list()
+    match2 <- cbind(id, name)
 
     for (kw in keywords) {
-      matches <- grep(kw, istat.fl[[name_column]], ignore.case = TRUE)
-      agencyId <- istat.fl$agencyID[matches]
+      matches <- search_keyword(kw)
       id <- istat.fl$id[matches]
-      version <- istat.fl$version[matches]
       name <- istat.fl[[name_column]][matches]
-      match <- data.frame(agencyId, id, version, name, stringsAsFactors = FALSE)
+      match <- cbind(id, name)
       all_matches[[kw]] <- match
     }
 
     if (sum(sapply(all_matches, nrow)) == 0 && lang == "ita") {
       message("Non ci sono dataset contenenti le parole chiave inserite.")
-      return(NULL)
     } else if (sum(sapply(all_matches, nrow)) == 0 && lang == "eng") {
       message("There are no datasets including those keywords.")
-      return(NULL)
     } else {
 
-      combined_table <- do.call(rbind, c(all_matches, list(match2)))
-      return(combined_table)
+      list(all_matches, match2)
     }
   }
 }
-

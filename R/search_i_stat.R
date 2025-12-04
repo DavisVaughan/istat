@@ -1,6 +1,6 @@
 #' Search data sets by keywords (source: I.Stat)
 #' @description
-#' Search I.Stat data sets by keywords. To download data sets, use "get_i_stat" function and insert data set id.
+#' Search I.Stat data sets by keywords. To download data sets, use "get_i_stat" function and insert data set ids.
 #'
 #' @usage search_i_stat(keywords,
 #'               lang = "ita")
@@ -8,7 +8,7 @@
 #' @param keywords keyword(s) to search data sets
 #' @param lang language parameter for labels ("ita" for Italian, "eng" for English)
 #'
-#' @return It returns a list of data sets containing the keyword(s) with their id and name.
+#' @return It returns a list of data sets containing the keyword(s) with their ids and names.
 #' @importFrom rsdmx readSDMX
 #' @export
 #' @note
@@ -17,11 +17,32 @@
 #' @examples \donttest{search_i_stat(c( "incidenti", "stradali"))}
 #'\donttest{search_i_stat("population", lang="eng")}
 search_i_stat <- function(keywords, lang = "ita") {
-
-  istat.fl <- readSDMX(providerId = "ISTAT", resource = "dataflow")
-  istat.fl <- as.data.frame(istat.fl)
+  if (!curl::has_internet()) {
+    message(
+      "No Internet connection available."
+    )
+    return(invisible(NULL))
+  }
   
-  #istat.fl <- istat.fl %>% 
+  istat.fl <- tryCatch(
+    rsdmx::readSDMX(providerId = "ISTAT_LEGACY", resource = "dataflow"),
+    error = function(e) {
+      message(
+        "The server is currently unavailable or has changed.\n",
+        "Details: ", conditionMessage(e), "\n",
+        "Please try again later or use the functions based on the new ISTAT provider (search_istatdata)."
+      )
+      return(NULL)
+    }
+  )
+  
+  if (is.null(istat.fl)) {
+    return(invisible(NULL))
+  }
+  
+  istat.fl <- as.data.frame(istat.fl)
+
+  #istat.fl <- istat.fl %>%
   #  filter(!id %in% "14_121")
 
   if (lang == "ita") {

@@ -342,6 +342,16 @@ istat package</span></h1>
 <h4 class="author">Alissa Lelli, Elena Gradi</h4>
 
 
+<div id="TOC">
+<ul>
+<li><a href="#r-introduction" id="toc-r-introduction"><span style="color:navy">R Introduction</span></a></li>
+<li><a href="#i.stat" id="toc-i.stat"><span style="color:navy">I.Stat</span></a></li>
+<li><a href="#istatdata" id="toc-istatdata"><span style="color:navy">IstatData</span></a></li>
+<li><a href="#filter-your-data" id="toc-filter-your-data"><span style="color:navy">Filter your data</span></a></li>
+<li><a href="#plot-your-data" id="toc-plot-your-data"><span style="color:navy">Plot your data</span></a></li>
+<li><a href="#shinyistat" id="toc-shinyistat"><span style="color:navy">shinyIstat</span></a></li>
+</ul>
+</div>
 
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(istat)</span></code></pre></div>
 <div id="r-introduction" class="section level2">
@@ -358,7 +368,23 @@ explanation of provider related functions, then the explanation of
 filter and plot functions and lastly
 <strong><em>shinyIstat</em></strong> will be introduced.</p>
 <p>Note that, when using <em>get_i_stat</em> or <em>get_istatdata</em>,
-the function may take some time to download datasets.</p>
+the function may take some time to download data sets.</p>
+<div id="update-1.1.0---december-2025" class="section level3">
+<h3><span style="color:navy">UPDATE 1.1.0 - December 2025</span></h3>
+<p>The functions <em>list_istatdata</em> and <em>search_istatdata</em>
+have been updated but they work in the same way as the previous version,
+while <em>get_istatdata</em> has been updated and it now requires less
+parameters: there is no need to specify the
+<strong><em>version</em></strong> and the
+<strong><em>agencyId</em></strong> anymore and it works just like
+<em>get_i_stat</em> function. Moreover, the website dati.istat.it has
+been dismissed, but it is still possible to retrieve data from this
+provider. We do not know if and when it will not be possible anymore
+thus we recommend to rely on the new functions (<em>_istatdata</em>).
+Lastly, all of the functions accessing ISTAT web services have been
+updated to fail gracefully when Internet resources are unavailable or
+have changed, with informative messages.</p>
+</div>
 </div>
 <div id="i.stat" class="section level2">
 <h2><span style="color:navy">I.Stat</span></h2>
@@ -376,15 +402,14 @@ end with <em>i_stat</em>. Available functions are:</p>
 I.Stat data, with their ID and name. Default language is Italian
 (“ita”), but you can also select English as follows:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">list_i_stat</span>(<span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>))</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; [rsdmx][INFO] Fetching &#39;http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/&#39; </span></span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;        ID                                                        Name</span></span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 1 101_1015                                                       Crops</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 2 101_1030                           PDO, PGI and TSG quality products</span></span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 3 101_1033                                                slaughtering</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 4 101_1039                                Agritourism - municipalities</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 5 101_1077 PDO, PGI and TSG products:  operators - municipalities data</span></span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 6   101_12                                         Agricoltural prices</span></span></code></pre></div>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; [rsdmx][INFO] Fetching &#39;http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/&#39; </span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;        ID                                                        Name</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; 1 101_1015                                                       Crops</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; 2 101_1030                           PDO, PGI and TSG quality products</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 3 101_1033                                                slaughtering</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 4 101_1039                                Agritourism - municipalities</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 5 101_1077 PDO, PGI and TSG products:  operators - municipalities data</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 6   101_12                                         Agricoltural prices</span></span></code></pre></div>
 <p>If you find the data that you were looking for, take note of its
 <strong>ID</strong>: you will need it to download it through
 <em>get_i_stat</em>.</p>
@@ -396,12 +421,11 @@ keywords. Let’s suppose you are looking for data about ‘water’. You can
 search it as follows (as before, default language is Italian) as
 follows:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">search_i_stat</span>(<span class="st">&quot;water&quot;</span>, <span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;[rsdmx][INFO] Fetching &#39;http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/&#39; </span></span>
-<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;      id       name                                 </span></span>
-<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; [1,] &quot;12_323&quot; &quot;Urban wastewater treatment plants&quot;  </span></span>
-<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; [2,] &quot;12_340&quot; &quot;Water abstraction for drinkable use&quot;</span></span>
-<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; [3,] &quot;12_60&quot;  &quot;Public water supply use&quot; </span></span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt;[rsdmx][INFO] Fetching &#39;http://sdmx.istat.it/SDMXWS/rest/dataflow/all/all/latest/&#39; </span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;      id       name                                 </span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; [1,] &quot;12_323&quot; &quot;Urban wastewater treatment plants&quot;  </span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; [2,] &quot;12_340&quot; &quot;Water abstraction for drinkable use&quot;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; [3,] &quot;12_60&quot;  &quot;Public water supply use&quot; </span></span></code></pre></div>
 <p>You decide that you want to download “<em>Public water supply
 use</em>” data set. You will need its <strong>id</strong>, which is
 “<em>12_60</em>”, and will be used as an example.</p>
@@ -418,20 +442,25 @@ use</em>” data set. You will need its <strong>id</strong>, which is
 <p>This code downloads the entire data set, without any filter, but you
 can customize it through the parameters of the function:</p>
 <ul>
-<li><p><strong><em>id_dataset</em></strong>: data set
-<strong>id</strong> found through <em>list_i_stat</em> or
-<em>search_i_stat</em>.</p></li>
 <li><p><strong><em>start_period</em></strong>: time value for the start
 (NULL by default).</p></li>
 <li><p><strong><em>end_period</em></strong>: time value for the end
 (NULL bu default).</p></li>
-<li><p><strong><em>recent</em></strong>: false by default, if TRUE, the
+<li><p><strong><em>recent</em></strong>: FALSE by default, if TRUE, the
 function retrieves data from last 10 years.</p></li>
 <li><p><strong><em>csv</em></strong> or <strong><em>xlsx</em></strong>:
-false by default, if TRUE, the function saves the data set to directory
+FALSE by default, if TRUE, the function saves the dataset to directory
 as .csv/.xlsx.</p></li>
 <li><p><strong><em>lang</em></strong>: language parameter for labels
 (“ita” for Italian, “eng” for English).</p></li>
+<li><p><strong><em>cache</em></strong>: TRUE by default. If FALSE, the
+function retrieves the data set without caching.</p></li>
+<li><p><strong><em>update_cache</em></strong>: FALSE by default. If
+TRUE, the cache is updated.</p></li>
+<li><p><strong><em>compress_file</em></strong>: TRUE by default. It
+compresses the RDS file in caching.</p></li>
+<li><p><strong><em>cache_dir</em></strong>: by default it saves the
+cache directory into the current working directory.</p></li>
 </ul>
 <p>Note that if <em>recent</em> is TRUE, then both <em>start_period</em>
 and <em>end_period</em> has to be NULL, and viceversa.</p>
@@ -447,30 +476,23 @@ Functions that retrieve data from <em>IstatData</em> end with
 <li><p><em>search_istatdata</em></p></li>
 <li><p><em>get_istatdata</em></p></li>
 </ul>
-<p>Notice that in this first version data set are retrieved through URL.
-For this reason, <em>list_istatdata</em> and <em>search_istatdata</em>
-will provide <em>agencyId</em> and <em>version</em> in addition to
-<em>ID</em> and <em>name</em>, that will be needed to download a data
-set through <em>get_istatdata</em>.</p>
 <div id="list_istatdata" class="section level3">
 <h3><span style="color:navy">list_istatdata</span></h3>
 <p>This function allows you to obtain the complete list of available
-<em>IstatData</em> data, with their <em>agencyID</em>, <em>ID,
-version</em> and <em>name</em>. Default language is Italian (“ita”), but
-you can also select English as follows:</p>
+<em>IstatData</em> data, with their <em>ID</em> and <em>name</em>.
+Default language is Italian (“ita”), but you can also select English as
+follows:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">list_istatdata</span>(<span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>))</span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;   agencyId                               ID version                                   Name</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 1      IT1                         101_1015     1.0                                  Crops</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 2      IT1  101_1015_DF_DCSP_COLTIVAZIONI_1     1.0              Areas and production -...</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 3      IT1 101_1015_DF_DCSP_COLTIVAZIONI_10     1.0                        Sowing forecast</span></span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 4      IT1  101_1015_DF_DCSP_COLTIVAZIONI_2     1.0             Areas and production - ...</span></span>
-<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 5      IT1                         101_1030     1.0      PDO, PGI and TSG quality products</span></span>
-<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 6      IT1        101_1030_DF_DCSP_DOPIGP_1     1.0                    Operators by sector</span></span></code></pre></div>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>          ID                                         Name                  </span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; 1 101_1015                                           Crops    </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; 2 101_1015_DF_DCSP_COLTIVAZIONI_1                    Areas and production - overall data</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; 3 101_1015_DF_DCSP_COLTIVAZIONI_10                   Sowing forecast</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 4 101_1015_DF_DCSP_COLTIVAZIONI_2                    Areas and production - overall data - provinces</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 5 101_1030                                           PDO, PGI and TSG quality products</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 6 101_1030_DF_DCSP_DOPIGP_1                          Operators by sector</span></span></code></pre></div>
 <p>If you find the data that you were looking for, take note of its
-<strong><em>agencyId</em></strong>, <strong><em>ID</em></strong> and
-<strong><em>version</em></strong>: you will need them to download it
-through <em>get_istatdata</em>.</p>
+<strong><em>ID</em></strong>: you will need it to download it through
+<em>get_istatdata</em>.</p>
 </div>
 <div id="search_istatdata" class="section level3">
 <h3><span style="color:navy">search_istatdata</span></h3>
@@ -479,60 +501,62 @@ keywords. Let’s suppose you are looking for data about ‘water’. You can
 search it as follows (as before, default language is Italian) as
 follows:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">search_istatdata</span>(<span class="st">&quot;water&quot;</span>, <span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>)</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;      agencyId       id                   version   name</span></span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1,] &quot;IT1&quot; &quot;12_323_DF_DCCV_IMPDEP_1&quot;        &quot;1.0&quot; &quot;Urban wastewater treatment plants(...)&quot;</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; [2,] &quot;IT1&quot; &quot;12_323_DF_DCCV_IMPDEP_2&quot;        &quot;1.0&quot; &quot;Urban wastewater treatment plants(...)&quot; </span></span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [3,] &quot;IT1&quot; &quot;12_340_DF_DCCV_PRELACQ_1&quot;       &quot;1.0&quot; &quot;Water abstraction for drinkable use&quot;</span></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; [4,] &quot;IT1&quot; &quot;12_60_DF_DCCV_CONSACQUA_2&quot;      &quot;1.0&quot; &quot;Public water supply use(...)&quot;</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; [5,] &quot;IT1&quot; &quot;18_635_DF_DCCV_CENERG_8&quot;        &quot;1.0&quot; &quot;Water system-availability (...)&quot;</span></span>
-<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [6,] &quot;IT1&quot; &quot;18_635_DF_DCCV_CENERG_9&quot;        &quot;1.0&quot; &quot;Water system-Type (...)&quot;</span></span>
-<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [7,] &quot;IT1&quot; &quot;609_1_DF_DCCV_URBANENV_1&quot;       &quot;1.0&quot; &quot;Water - consumption&quot; </span></span>
-<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; [8,] &quot;IT1&quot; &quot;609_1_DF_DCCV_URBANENV_2&quot;       &quot;1.0&quot; &quot;Water - rationing&quot;</span></span>
-<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; [9,] &quot;IT1&quot; &quot;82_87_DF_DCCV_AVQ_FAMIGLIE_19&quot;  &quot;1.0&quot; &quot;House costs, water and other (...)&quot; </span></span>
-<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;[10,] &quot;IT1&quot; &quot;83_85_DF_DCCV_AVQ_PERSONE1_211&quot; &quot;1.0&quot; &quot;Water and carbonate beverages (...)&quot;</span></span>
-<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;[11,] &quot;IT1&quot; &quot;83_85_DF_DCCV_AVQ_PERSONE1_212&quot; &quot;1.0&quot; &quot;Water and carbonate beverages (...)&quot;</span></span>
-<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;[12,] &quot;IT1&quot; &quot;83_85_DF_DCCV_AVQ_PERSONE1_213&quot; &quot;1.0&quot; &quot;Water and carbonate beverages (...)&quot;</span></span>
-<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;[13,] &quot;IT1&quot; &quot;83_85_DF_DCCV_AVQ_PERSONE1_214&quot; &quot;1.0&quot; &quot;Water and carbonate beverages (...)&quot;</span></span>
-<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;[14,] &quot;IT1&quot; &quot;9_951_DF_DCCV_CAVE_MIN_4&quot;       &quot;1.0&quot; &quot;Natural mineral waters extracted (...)&quot;</span></span></code></pre></div>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;      id                                                    name     </span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; [1,] &quot;12_323_DF_DCCV_IMPDEP_1&quot;          &quot;Urban wastewater treatment plants - reg.&quot;</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; [2,] &quot;12_323_DF_DCCV_IMPDEP_2&quot;          &quot;Urban wastewater treatment plants - ato&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [3,] &quot;12_340_DF_DCCV_PRELACQ_1&quot;         &quot;Water abstraction for drinkable use&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; [4,] &quot;12_60_DF_DCCV_CONSACQUA_2&quot;        &quot;Public water supply use - municipalities&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; [5,] &quot;18_635_DF_DCCV_CENERG_8&quot;          &quot;Water system - availability, type and source - reg.&quot;</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; [6,] &quot;18_635_DF_DCCV_CENERG_9&quot;          &quot;Water system - Type of system and energy source&quot;</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [7,] &quot;609_1_DF_DCCV_URBANENV_1&quot;         &quot;Water - consumption&quot;</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; [8,] &quot;609_1_DF_DCCV_URBANENV_2&quot;         &quot;Water - rationing&quot;</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; [9,] &quot;82_87_DF_DCCV_AVQ_FAMIGLIE_19&quot;    &quot;House costs, water and other problems with the house&quot;</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;[10,] &quot;83_85_DF_DCCV_AVQ_PERSONE1_211&quot;   &quot;Water and carbonate beverages - age detail&quot;</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;[11,] &quot;83_85_DF_DCCV_AVQ_PERSONE1_212&quot;   &quot;Water and carbonate beverages - age, educational level&quot;</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt;[12,] &quot;83_85_DF_DCCV_AVQ_PERSONE1_213&quot;   &quot;Water and carbonate beverages - occupational position&quot;</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt;[13,] &quot;83_85_DF_DCCV_AVQ_PERSONE1_214&quot;   &quot;Water and carbonate beverages - regions and type of municipality&quot;</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt;[14,] &quot;9_951_DF_DCCV_CAVE_MIN_4&quot;         &quot;Natural mineral waters extracted for production purposes (in units of weight and volume)&quot;</span></span></code></pre></div>
 <p>You decide that you want to download “<em>Public water supply use -
 municipalities</em>” data set. You will need its
-<strong><em>agencyId</em></strong>, <strong><em>id</em></strong> and
-<strong><em>version</em></strong>, which are, respectively,
-<em>“IT1”</em>, <em>“12_60_DF_DCCV_CONSACQUA_2”</em>, and <em>“1.0”</em>
-(this data set will be used as an example).</p>
+<strong><em>id</em></strong>, which is
+“<em>12_60_DF_DCCV_CONSACQUA_2</em>”, and it will be used as an
+example.</p>
 </div>
 <div id="get_istatdata" class="section level3">
 <h3><span style="color:navy">get_istatdata</span></h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">get_istatdata</span>(<span class="at">agencyId =</span> <span class="st">&quot;IT1&quot;</span>,</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>              <span class="at">dataset_id =</span> <span class="st">&quot;12_60_DF_DCCV_CONSACQUA_2&quot;</span>,</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>              <span class="at">version =</span> <span class="st">&quot;1.0&quot;</span>,</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>              <span class="at">start =</span> <span class="cn">NULL</span>,</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>              <span class="at">end =</span> <span class="cn">NULL</span>,</span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>              <span class="at">recent =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>              <span class="at">csv =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>              <span class="at">xlsx =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">get_istatdata</span>(<span class="at">id_dataset =</span> <span class="st">&quot;12_60_DF_DCCV_CONSACQUA_2&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>              <span class="at">start_period =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>              <span class="at">end_period =</span> <span class="cn">NULL</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>              <span class="at">recent =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>              <span class="at">csv =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>              <span class="at">xlsx =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>              <span class="at">lang =</span> <span class="st">&quot;both&quot;</span>)</span></code></pre></div>
 <p>This code downloads the entire data set, without any filter, but you
 can customize it through the parameters of the function:</p>
 <ul>
-<li><p><strong><em>agencyId</em></strong>,
-<strong><em>dataset_id</em></strong> and
-<strong><em>version</em></strong>: data set parameters that can be found
-through <em>list_istatdata</em> or <em>search_istatdata</em>.</p></li>
-<li><p><strong><em>start</em></strong>: time value for the start (NULL
-by default).</p></li>
-<li><p><strong><em>endì</em></strong>: time value for the end (NULL bu
-default).</p></li>
-<li><p><strong><em>recent</em></strong>: false by default, if TRUE, the
+<li><p><strong><em>start_period</em></strong>: time value for the start
+(NULL by default).</p></li>
+<li><p><strong><em>end_period</em></strong>: time value for the end
+(NULL bu default).</p></li>
+<li><p><strong><em>recent</em></strong>: FALSE by default, if TRUE, the
 function retrieves data from last 10 years.</p></li>
 <li><p><strong><em>csv</em></strong> or <strong><em>xlsx</em></strong>:
-false by default, if TRUE, the function saves the data set to directory
+FALSE by default, if TRUE, the function saves the data set to directory
 as .csv/.xlsx.</p></li>
+<li><p><strong><em>lang</em></strong>: language parameter for labels
+(“ita” for Italian, “eng” for English).</p></li>
+<li><p><strong><em>cache</em></strong>: TRUE by default. If FALSE, the
+function retrieves the data set without caching.</p></li>
+<li><p><strong><em>update_cache</em></strong>: FALSE by default. If
+TRUE, the cache is updated.</p></li>
+<li><p><strong><em>compress_file</em></strong>: TRUE by default. It
+compresses the RDS file in caching.</p></li>
+<li><p><strong><em>cache_dir</em></strong>: by default it saves the
+cache directory into the current working directory.</p></li>
 </ul>
 <p>Note that if <em>recent</em> is TRUE, then both <em>start_period</em>
-and <em>end_period</em> has to be NULL, and viceversa. Moreover, “lang”
-parameter can’t be specified, since this version of the package can’t
-retrieve IstatData data sets’ labels.</p>
+and <em>end_period</em> has to be NULL, and viceversa.</p>
 </div>
 </div>
 <div id="filter-your-data" class="section level2">
@@ -548,7 +572,7 @@ data set through <em>datatype</em>. In this example, we filtered for one
 column:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">data</span>(iris)</span>
 <span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">datatype =</span> <span class="st">&quot;setosa&quot;</span>)</span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="sc">&gt;</span> <span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">datatype =</span> <span class="st">&quot;setosa&quot;</span>)</span>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;    Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1           5.1         3.5          1.4         0.2  setosa</span></span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2           4.9         3.0          1.4         0.2  setosa</span></span>
@@ -559,36 +583,34 @@ column:</p>
 <span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  ... </span></span></code></pre></div>
 <p>Now, let’s filter for more than one column:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">data</span>(iris)</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>, <span class="st">&quot;Petal.Length&quot;</span>), <span class="at">datatype =</span> <span class="fu">c</span>(<span class="st">&quot;setosa&quot;</span>, <span class="st">&quot;1.5&quot;</span>))</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
-<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 4           4.6         3.1          1.5         0.2  setosa</span></span>
-<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 8           5.0         3.4          1.5         0.2  setosa</span></span>
-<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 10          4.9         3.1          1.5         0.1  setosa</span></span>
-<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 11          5.4         3.7          1.5         0.2  setosa</span></span>
-<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 16          5.7         4.4          1.5         0.4  setosa</span></span>
-<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 20          5.1         3.8          1.5         0.3  setosa</span></span>
-<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 22          5.1         3.7          1.5         0.4  setosa</span></span>
-<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 28          5.2         3.5          1.5         0.2  setosa</span></span>
-<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 32          5.4         3.4          1.5         0.4  setosa</span></span>
-<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; 33          5.2         4.1          1.5         0.1  setosa</span></span>
-<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; 35          4.9         3.1          1.5         0.2  setosa</span></span>
-<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; 40          5.1         3.4          1.5         0.2  setosa</span></span>
-<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a><span class="co">#&gt; 49          5.3         3.7          1.5         0.2  setosa</span></span></code></pre></div>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="sc">&gt;</span> <span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>, <span class="st">&quot;Petal.Length&quot;</span>), <span class="at">datatype =</span> <span class="fu">c</span>(<span class="st">&quot;setosa&quot;</span>, <span class="st">&quot;1.5&quot;</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; 4           4.6         3.1          1.5         0.2  setosa</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 8           5.0         3.4          1.5         0.2  setosa</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 10          4.9         3.1          1.5         0.1  setosa</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 11          5.4         3.7          1.5         0.2  setosa</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 16          5.7         4.4          1.5         0.4  setosa</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 20          5.1         3.8          1.5         0.3  setosa</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 22          5.1         3.7          1.5         0.4  setosa</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="co">#&gt; 28          5.2         3.5          1.5         0.2  setosa</span></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; 32          5.4         3.4          1.5         0.4  setosa</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 33          5.2         4.1          1.5         0.1  setosa</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; 35          4.9         3.1          1.5         0.2  setosa</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; 40          5.1         3.4          1.5         0.2  setosa</span></span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a><span class="co">#&gt; 49          5.3         3.7          1.5         0.2  setosa</span></span></code></pre></div>
 <p>And for more than one value per column:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>,<span class="st">&quot;Petal.Width&quot;</span>),  <span class="at">datatype =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;virginica&quot;</span>,<span class="st">&quot;setosa&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;0.1&quot;</span>,<span class="st">&quot;1.9&quot;</span>)))</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt;     Sepal.Length Sepal.Width Petal.Length Petal.Width   Species</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 10           4.9         3.1          1.5         0.1    setosa</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 13           4.8         3.0          1.4         0.1    setosa</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 14           4.3         3.0          1.1         0.1    setosa</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 33           5.2         4.1          1.5         0.1    setosa</span></span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 38           4.9         3.6          1.4         0.1    setosa</span></span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 102          5.8         2.7          5.1         1.9 virginica</span></span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 112          6.4         2.7          5.3         1.9 virginica</span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 131          7.4         2.8          6.1         1.9 virginica</span></span>
-<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 143          5.8         2.7          5.1         1.9 virginica</span></span>
-<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; 147          6.3         2.5          5.0         1.9 virginica</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="sc">&gt;</span> <span class="fu">filter_istat</span>(iris, <span class="at">columns =</span> <span class="fu">c</span>(<span class="st">&quot;Species&quot;</span>,<span class="st">&quot;Petal.Width&quot;</span>),  <span class="at">datatype =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;virginica&quot;</span>,<span class="st">&quot;setosa&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;0.1&quot;</span>,<span class="st">&quot;1.9&quot;</span>)))</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="co">#&gt;     Sepal.Length Sepal.Width Petal.Length Petal.Width   Species</span></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; 10           4.9         3.1          1.5         0.1    setosa</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; 13           4.8         3.0          1.4         0.1    setosa</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 14           4.3         3.0          1.1         0.1    setosa</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 33           5.2         4.1          1.5         0.1    setosa</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 38           4.9         3.6          1.4         0.1    setosa</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; 102          5.8         2.7          5.1         1.9 virginica</span></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co">#&gt; 112          6.4         2.7          5.3         1.9 virginica</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co">#&gt; 131          7.4         2.8          6.1         1.9 virginica</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; 143          5.8         2.7          5.1         1.9 virginica</span></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="co">#&gt; 147          6.3         2.5          5.0         1.9 virginica</span></span></code></pre></div>
 <p>Here, the function filtered the data set ‘iris’ for the values
 ‘virginica’ and ‘setosa’ of the column ‘Species’ and for the values
 ‘0.1’ and ‘1.9’ of the column ‘Petal.Width’.</p>
@@ -598,24 +620,23 @@ column:</p>
 <p>This function works the same as the previous one, with the difference
 that in this case you will be guided through the filtering process. An
 example:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">filter_istat_interactive</span>(iris, <span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; Available columns:</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sepal.Length&quot; &quot;Sepal.Width&quot;  &quot;Petal.Length&quot; &quot;Petal.Width&quot;  &quot;Species&quot;     </span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; Enter the column(s) (separated by comma): Petal.Width, Species</span></span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; Available values for column Petal.Width :</span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt;  [1] 0.2 0.4 0.3 0.1 0.5 0.6 1.4 1.5 1.3 1.6 1.0 1.1 1.8 1.2 1.7 2.5 1.9 2.1 2.2 2.0 2.4 2.3</span></span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; Enter the chosen values for column Petal.Width (separated by comma): 0.1</span></span>
-<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; Available values for column Species :</span></span>
-<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; [1] setosa     versicolor virginica </span></span>
-<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; Levels: setosa versicolor virginica</span></span>
-<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; Enter the chosen values for column Species (separated by comma): setosa</span></span>
-<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt;    Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
-<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; 10          4.9         3.1          1.5         0.1  setosa</span></span>
-<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt; 13          4.8         3.0          1.4         0.1  setosa</span></span>
-<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt; 14          4.3         3.0          1.1         0.1  setosa</span></span>
-<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt; 33          5.2         4.1          1.5         0.1  setosa</span></span>
-<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="co">#&gt; 38          4.9         3.6          1.4         0.1  setosa</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="sc">&gt;</span> <span class="fu">filter_istat_interactive</span>(iris, <span class="at">lang =</span> <span class="st">&quot;eng&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt; Available columns:</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sepal.Length&quot; &quot;Sepal.Width&quot;  &quot;Petal.Length&quot; &quot;Petal.Width&quot;  &quot;Species&quot;     </span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; Enter the column(s) (separated by comma): Petal.Width, Species</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; Available values for column Petal.Width :</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;  [1] 0.2 0.4 0.3 0.1 0.5 0.6 1.4 1.5 1.3 1.6 1.0 1.1 1.8 1.2 1.7 2.5 1.9 2.1 2.2 2.0 2.4 2.3</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; Enter the chosen values for column Petal.Width (separated by comma): 0.1</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; Available values for column Species :</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; [1] setosa     versicolor virginica </span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; Levels: setosa versicolor virginica</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; Enter the chosen values for column Species (separated by comma): setosa</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt;    Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="co">#&gt; 10          4.9         3.1          1.5         0.1  setosa</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co">#&gt; 13          4.8         3.0          1.4         0.1  setosa</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="co">#&gt; 14          4.3         3.0          1.1         0.1  setosa</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="co">#&gt; 33          5.2         4.1          1.5         0.1  setosa</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="co">#&gt; 38          4.9         3.6          1.4         0.1  setosa</span></span></code></pre></div>
 </div>
 </div>
 <div id="plot-your-data" class="section level2">
@@ -624,44 +645,9 @@ example:</p>
 graphically visualize your data, and it is intended to be use with
 exploratory purposes only. The available plots are:</p>
 <ul>
-<li><p><strong><em>scatter plot</em></strong></p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">plot_interactive</span>(iris)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="co">#&gt; &gt; plot_interactive(iris)</span></span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co">#&gt; Available plots:</span></span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; 1: Scatter Plot</span></span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt; 2: Bar plot</span></span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt; 3: Pie chart</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; Choose type of plot (1, 2 or 3): 1</span></span>
-<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; Available variables:</span></span>
-<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sepal.Length&quot; &quot;Sepal.Width&quot;  &quot;Petal.Length&quot; &quot;Petal.Width&quot;  &quot;Species&quot;     </span></span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="co">#&gt; Variable X (insert name): Sepal.Length</span></span>
-<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a><span class="co">#&gt; Variable Y (insert name): Sepal.Width</span></span>
-<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a><span class="co">#&gt; Grouping variable (optional, press enter if not necessary): Species</span></span></code></pre></div></li>
-<li><p><strong><em>bar plot</em></strong></p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">plot_interactive</span>(iris)</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; Available plots:</span></span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="co">#&gt; 1: Scatter Plot</span></span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; 2: Bar plot</span></span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt; 3: Pie chart</span></span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt; Choose type of plot (1, 2 or 3): 2</span></span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; Available variables:</span></span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sepal.Length&quot; &quot;Sepal.Width&quot;  &quot;Petal.Length&quot; &quot;Petal.Width&quot;  &quot;Species&quot;     </span></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; Variable X (insert name): Species</span></span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; Variable Y (insert name): Petal.Length</span></span>
-<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; Grouping variable (optional, press enter if not necessary): </span></span></code></pre></div></li>
-<li><p><strong><em>pie chart</em></strong></p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">plot_interactive</span>(iris)</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt; Available plots:</span></span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 1: Scatter Plot</span></span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 2: Bar plot</span></span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 3: Pie chart</span></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#&gt; Choose type of plot (1, 2 or 3): 3</span></span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#&gt; Available variables:</span></span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;Sepal.Length&quot; &quot;Sepal.Width&quot;  &quot;Petal.Length&quot; &quot;Petal.Width&quot;  &quot;Species&quot;     </span></span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a><span class="co">#&gt; Choose the variable for pie chart: Species</span></span></code></pre></div></li>
+<li><p><strong><em>scatter plot</em></strong></p></li>
+<li><p><strong><em>bar plot</em></strong></p></li>
+<li><p><strong><em>pie chart</em></strong></p></li>
 </ul>
 </div>
 <div id="shinyistat" class="section level2">
@@ -671,21 +657,20 @@ integrates the functions of the <em>istat</em> package in a user
 friendly interface. This app aims to provide a useful tool to search,
 get, filter and plot those data sets. Here are the main features:</p>
 <ul>
-<li><p><strong>List</strong> available data sets or search for data sets
+<li><strong>List</strong> available data sets or search for data sets
 using keywords by selecting <strong>Available datasets</strong> in the
 sidebar. You can choose to use <em>I.Stat</em> or <em>IstatData</em> as
-the source.</p></li>
-<li><p><strong>Download</strong> data sets by providing an <em>ID</em>
-and selecting a date range in <strong>Get dataset</strong>. You can
-choose to use <em>I.Stat</em> or <em>IstatData</em> as the
-source.</p></li>
-<li><p><strong>Filter</strong> data sets by selecting
+the source.</li>
+<li><strong>Download</strong> data sets by providing an <em>ID</em> and
+selecting a date range in <strong>Get dataset</strong>. You can choose
+to use <em>I.Stat</em> or <em>IstatData</em> as the source.</li>
+<li><strong>Filter</strong> data sets by selecting
 <strong>Filter</strong>. You can upload a <em>.xlsx</em> file or select
-a data set from the environment.</p></li>
-<li><p><strong>Visualize</strong> data by selecting
-<strong>Plots</strong>. You can choose between <em>scatter plot</em>,
-<em>bar plot</em> and <em>pie chart</em>. Note that this function it’s
-intended to be used with exploratory purpose only.</p></li>
+a data set from the environment.</li>
+<li><strong>Visualize</strong> data by selecting <strong>Plots</strong>.
+You can choose between <em>scatter plot</em>, <em>bar plot</em> and
+<em>pie chart</em>. Note that this function it’s intended to be used
+with exploratory purpose only.</li>
 </ul>
 <p>Use the menu on the left to navigate through the app. Inside each
 panel you will find further help by simply clicking on the green

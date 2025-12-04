@@ -44,10 +44,11 @@
 #' }
 shinyIstat <- function(){
 
+
   env <- .GlobalEnv
   env[["iris"]] <- datasets::iris
 
-#  if (interactive()) {
+  if (interactive()) {
 
     ################ get_dataset (from enviroment)
     get_datasets <- function() {
@@ -55,9 +56,8 @@ shinyIstat <- function(){
       datasets <- objs[sapply(objs, function(x) is.data.frame(get(x, envir = .GlobalEnv)))]
       return(datasets)
     }
-    ################
 
-    header <- dashboardHeader(title = "shinyIstat")
+    header <- dashboardHeader(title = "ShinyIstat")
 
     sidebar <- dashboardSidebar(
       sidebarMenu(
@@ -76,10 +76,9 @@ shinyIstat <- function(){
       tabItems(
         tabItem(tabName = "welcome",
                 fluidRow(
-                  box(
-                      width = 12,
-                      # status = "danger",
+                  box(width = 12,
                       solidHeader = TRUE,
+                      class = "custom-box",
                       h2("Welcome to shinyIstat!", align = "center"),
                       br(),
                       h4("How to Use This App"),
@@ -100,6 +99,15 @@ shinyIstat <- function(){
                         ),
                         p("Use the menu on the left to navigate through the app.
                       Inside each panel you will find further help."),
+                        h4("UPDATE 1.1.0 - December 2025"),
+                        p(HTML("The functions <i>list_istatdata</i> and <i>search_istatdata</i> and have been updated but they work in the 
+                               same way as the previous version, while <i>get_istatdata</i> has been updated and it now requires less 
+                               parameters: there is no need to specify the <b>version</b> and the <b>agencyId</b> anymore and it 
+                               works just like <i>get_i_stat</i> function. Moreover, the website dati.istat.it has been dismissed, but 
+                               it is still possible to retrieve data from this provider. We do not know if and when it will not be 
+                               possible anymore thus we recommend to rely on the new functions (<i>_istatdata</i>). Lastly, all of the 
+                               functions accessing ISTAT web services have been updated to fail gracefully when Internet resources 
+                               are unavailable or have changed, with informative messages.")),
                         p(HTML("<b>NOTES</b>:")),
                         tags$ul(
                           tags$li("For a better experience, use the app in full-screen."),
@@ -142,7 +150,7 @@ shinyIstat <- function(){
                                       fluidRow(
                                         box(width = 12,
                                             textInput(
-                                              inputId = "keywords",
+                                              inputId = "keywordsvi",
                                               label = "Insert keywords separated by comma (,):",
                                               value = "popolazione, gennaio")%>%
                                               helper( icon = "question",
@@ -157,7 +165,7 @@ shinyIstat <- function(){
                                             <p><b>NOTE</b>: if you searched the dataset through <i>I.Stat</i> and you want to download it, you have to click on <b>Get dataset -->I.Stat</b></p>" )),
                                                       fade = TRUE
                                               ),
-                                            selectInput("lang", "Language:",
+                                            selectInput("langi", "Language:",
                                                         choices = c("Italian" = "ita", "English" = "eng"),
                                                         selected = "ita"),
                                             actionButton("search_i", "Search", styleclass = "secondary", icon = NULL),
@@ -170,8 +178,8 @@ shinyIstat <- function(){
                                               ),
                                               DT::DTOutput("results_all"),
                                               div(
-                                                style = "font-weight: bold; margin-bottom: 10px;",  # Stile per il titolo
-                                                "Some Keywords Table"  # Titolo della tabella
+                                                style = "font-weight: bold; margin-bottom: 10px;",
+                                                "Some Keywords Table"
                                               ),
                                               DT::DTOutput("results_any")
                                             )
@@ -209,7 +217,7 @@ shinyIstat <- function(){
                              tabPanel("Search datasets",
                                       fluidRow(
                                         box( width = 12,
-                                             textInput("keywords_e",
+                                             textInput("keywordsve",
                                                        label = "Insert keywords separated by comma (,):",
                                                        value = "popolazione,gennaio")%>%
                                                helper( icon = "question",
@@ -224,7 +232,7 @@ shinyIstat <- function(){
                                               <p><b>*NOTE</b>: if you searched the dataset through <i>IstatData</i> and you want to download it, you have to click on <b><i>Get dataset -->IstatData</i></b></p>" )),
                                                        fade = TRUE
                                                ),
-                                             selectInput("lang", "Language:",
+                                             selectInput("lange", "Language:",
                                                          choices = c("Italian" = "ita", "English" = "eng"),
                                                          selected = "ita"),
                                              actionButton("search_e", "Search", styleclass = "secondary", icon = NULL),
@@ -282,8 +290,6 @@ shinyIstat <- function(){
                                                                      'Recent data (last 10 years)' = 'recent_i',
                                                                      'Select period' = 'range_data_i'),
                                                       selected = "complete_i"),
-
-
                                          conditionalPanel(
                                            condition = "input.data_option_i == 'range_data_i'",
                                            textInput("start_period", "Start period", value = NULL),
@@ -310,31 +316,30 @@ shinyIstat <- function(){
                             tabPanel("IstatData",
                                      fluidRow(
                                        box(
-                                         textInput("agencyId", "Id agency:", value = "IT1") %>%
+                                         textInput("dataset_id", "Id dataset:", value = "12_60_DF_DCCV_CONSACQUA_2") %>%
                                            helper(icon = "question",
                                                   colour = "green",
                                                   size = "m",
                                                   type = "inline",
                                                   content = c(paste(
-                                                    "<h1 style=\"color:navy;\">Download datasets: <i>IstatData</i></h1>
-                                             <hr>
-                                             <p><b>agencyID</b>, <b>id</b> and <b>version</b>: they can be found through <i>Available datasets -->IstatData -->Complete list</i> or <i>Search datasets</i> to find a dataset by keyword(s).</p>
+                                                    "<h1 style=\"color:navy;\"> Download datasets: <i>I.Stat</i> </h1>
+                                             <p><b>Id dataset</b>: insert the id of the wanted dataset. You can find the id through <i> Available datasets -->IstatData -->Complete list</i> or <i>Search datasets</i> to find a dataset by keyword(s).</p>
+                                             <p><b>Language</b>: select the language of the labels. You can choose between <i>Italian</i>, <i>English</i> or <i>both</i>.</p>
                                              <p>With <b><i>Time period</i></b> you can choose between:</p>
                                              <ul>
                                              <li><b>Complete dataset:</b> if selected, the complete dataset, without time limits, is retrieved.</li>
                                              <li><b>Recent data:</b> if selected, data from last 10 years (with respect to the system date) is retrieved.</li>
                                              <li><b>Select period</b>: if selected, you can choose a time period for which you want the data. If you want data from one year, write the same year on both <i>Start period</i> and <i>End period</i>.</li>
                                              </ul>
-                                             <p><b>Then</b>, click on <i>Show dataset</i> to visualize the dataset (note that <i>Show dataset</i> does not save the dataset). You can choose to save it to your environment or to save it as .csv or .xlsx.</p>
-                                             <p><b>*NOTE</b> In this first version, when data frequency is not <i>Annual (A)</i>, selecting the period may not work. In future versions, we will fix this issue.</p>"
+                                             <p><b>Then</b>, click on <b><i>Show dataset</i></b> to visualize the dataset (note that <i>Show dataset</i> does not save the dataset). You can choose to save it to your environment or to save it as .csv or .xlsx.</p>
+                                             <p><b>*NOTE:</b> In this first version, when data frequency is not <i>Annual (A),</i> selecting the period may not work. In future versions, we will fix this issue.</p>"
                                                   )),
                                                   fade = TRUE
                                            ),
-                                         textInput("dataset_id", "Id dataset:", value = "12_60_DF_DCCV_CONSACQUA_2"),
-                                         textInput("version", "Version:", value = "1.0"),
+                                         selectInput("lang_e", "Language:", choices = c("ita", "eng", "both")),
 
-                                         # Aggiunta di un'opzione "Complete dataset"
-                                         radioButtons("data_option_e", "Data option:",
+
+                                         radioButtons("data_option_e", "Time period:",
                                                       choices = list('Complete dataset' = 'complete_e',
                                                                      'Recent data (last 10 years)' = 'recent_e',
                                                                      'Select period' = 'range_data_e'),
@@ -346,7 +351,6 @@ shinyIstat <- function(){
                                            textInput("start", "Start period", value = NULL),
                                            textInput("end", "End period", value = NULL)
                                          ),
-
                                          actionButton("show_e", "Show dataset", styleclass = "secondary", icon = NULL),
                                          br(),
 
@@ -354,12 +358,13 @@ shinyIstat <- function(){
                                            condition = "input.show_e",
                                            br(),
                                            textInput("save_name_e", "Save dataset as (name in environment):", value = "dataset_e"),
-                                           actionButton("save_e", "Save to environment", styleclass='secondary', icon=icon('parachute-box'), class="download-btn1"),
+                                           actionButton("save_e", "Save to environment", styleclass="secondary", icon = icon("parachute-box"), class="download-btn1"),
                                            downloadButton("download_e.csv", "Download dataset .csv", class="download-btn1"),
                                            downloadButton("download_e.xlsx", "Download dataset .xlsx", class="download-btn1"),
                                            br(),
                                            verbatimTextOutput("variables_e")
                                          )),
+
                                        DT::DTOutput("dati_e")
                                      )
                             )
@@ -383,7 +388,7 @@ shinyIstat <- function(){
                                          type = "inline",
                                          content = c(paste(
                                            "<h1 style='color:navy;'>Filter your data</h1>
-<p>Click on <i>R environment</i> to select a dataframe from your environment or click on <i>Load from your computer -->browse</i> to select a .xlsx file from your device. If you downloaded the dataset in your environment during this session of <i>ShinyIstat</i>, <span style='color:red;'><b>you should close the app and open it again, in order to select it.</b></span></p>
+<p>Click on <i>R environment</i> to select a dataframe from your environment or click on <i>Load from your computer -->browse</i> to select a .xlsx file from your device. If you downloaded the dataset in your environment during this session of <i>ShinyIstat</i>, <span style='color:red;'>you should close the app and open it again, in order to select it.</span></p>
 <p>Once you selected the dataframe you want to filter, click on <i>Load</i>: on the left you will find the columns of the dataset, on the right you will find the dataset. You can then choose the column values for which you want to filter the data, and for each column you can choose for which values, both through the drop down menu. <b>Moreover</b>, a <i>progress bar</i> is shown on top of the dataframe to keep you updated on the number of rows as you apply filters, and at the bottom of it, you will find the corresponding code.</p>
 <p><b>Then</b>, by clicking on <i class='fas fa-download'></i> you can save your dataset to your environment (you will be asked to name it) or to save it as .csv or .xlsx (note that <i>Load</i> does not save the dataset). </p>
 <p><b>*NOTE:</b> <i>Filter</i> works with .xlsx files or dataframes, not necessarily ISTAT ones.</p> " )),
@@ -486,7 +491,7 @@ shinyIstat <- function(){
                               type = "inline",
                               content = c(paste(
                                 "<h1 style='color:navy;'>Plot your data </h1>
-                                 <p>The drop down menu of <i>Select dataset</i> allows you to select a dataframe from your environment. If you downloaded the dataset in your environment during this session of <i>ShinyIstat</i>, <span style='color:red;'><b>you should close the app and open it again, in order to select it.</b></span></p>
+                                 <p>The drop down menu of <i>Select dataset</i> allows you to select a dataframe from your environment. If you downloaded the dataset in your environment during this session of <i>ShinyIstat</i>, you should close the app and open it again, in order to select it.</p>
                                  <p>Once the file is selected, you have to choose the column to be the <b>variable X</b> (x axis) and the column to be the <b>variable Y</b> (y axis).</p>
                                  <p><i>Optional:</i> select a <b>grouping variable</b>. Depending on your data, you may want to group your data by a certain column. You can select it through the drop down menu.</p>
                                  <p>Click on the boxes to visualize, respectively, the <b>scatter plot</b>, the <b>bar plot</b> or the <b>pie chart</b>. If you select the <i>pie chart</i>, you have to choose the variable (column of the dataset) for which you want to visualize it.</p>
@@ -532,6 +537,7 @@ shinyIstat <- function(){
       )
     )
 
+
     ui <- dashboardPage(
       header,
       sidebar,
@@ -554,7 +560,7 @@ shinyIstat <- function(){
                     background-color: #00295a;
                 }
 
-               .nav-pills>li.active>a, .nav-pills>li.active>a:focus, .nav-pills>li.active>a:hover {
+                .nav-pills>li.active>a, .nav-pills>li.active>a:focus, .nav-pills>li.active>a:hover {
                      border-top-color: #808080;
                 }
 
@@ -562,7 +568,6 @@ shinyIstat <- function(){
                     color: #fff;
                     background-color: #808080;
                 }
-
 
                 .btn-container {
                   display: flex;
@@ -579,24 +584,24 @@ shinyIstat <- function(){
                   display: flex;
                   align-items: center;
                   justify-content: center;
-                  margin-left: 5px;
+                  margin-left: 5px; /* Aggiusta lo spazio tra i bottoni se necessario */
                 }
                 .btn-container .load-btn {
-                  margin-right: 5px;
+                  margin-right: 5px; /* Aggiusta lo spazio tra i bottoni se necessario */
                 }
                 /* Stili per il menu a discesa */
                 .dropdown-menu {
-                  width: 200px;
-                  box-sizing: border-box;
+                  width: 200px; /* Imposta una larghezza fissa per il menu a discesa */
+                  box-sizing: border-box; /* Include padding e bordo nella larghezza totale */
                 }
                 .dropdown-menu .action-button,
                 .dropdown-menu .btn-download,
                 .dropdown-menu .downloadButton {
-                  width: 100%;
+                  width: 100%; /* Assicura che i bottoni all'interno del menu occupino tutta la larghezza disponibile */
 
                 }
                 .dropdown-menu .btn-download {
-                  white-space: nowrap;
+                  white-space: nowrap; /* Impedisce al testo di andare a capo */
                 }
 
                 .download-btn1 {
@@ -605,9 +610,8 @@ shinyIstat <- function(){
                   display: flex;
                   align-items: center;
                   justify-content: center;
-                  margin-left: 5px;
+                  margin-left: 5px; /* Aggiusta lo spazio tra i bottoni se necessario */
                 }
-
                 "
         ))
       )
@@ -615,10 +619,35 @@ shinyIstat <- function(){
 
     server <- function(input, output, session) {
 
-      ################# list i.stat
-      list_i_stat <- function(langvi = "ita") {
+      ################# FUNCTIONS #################
 
-        istat.flvi <- rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow")
+      ################# list_i_stat
+
+      list_i_stat <- function(langvi = "ita") {
+        
+        if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+        
+        istat.flvi <- tryCatch(
+          rsdmx::readSDMX(providerId = "ISTAT_LEGACY", resource = "dataflow"),
+          error = function(e) {
+            message(
+              "The server is currently unavailable or has changed.\n",
+              "Details: ", conditionMessage(e), "\n",
+              "Please try again later or use the functions based on the new ISTAT provider (list_istatdata)."
+            )
+            return(NULL)
+          }
+        )
+        
+        if (is.null(istat.flvi)) {
+          return(invisible(NULL))
+        }
+
         istat.flvi <- as.data.frame(istat.flvi)
 
         #istat.flvi <- istat.flvi %>%
@@ -647,10 +676,33 @@ shinyIstat <- function(){
         return(Data_i)
       }
 
-      ################# list istatdata
+      ################# list_istatdata
+
       list_istatdata <- function(langve = "ita") {
-        link <- "https://esploradati.istat.it/SDMXWS/rest/dataflow"
-        istat.flve <- rsdmx::readSDMX(link)
+        
+        if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+        
+        istat.flve <- tryCatch(
+          rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow"),
+          error = function(e) {
+            message(
+              "The server is currently unavailable or has changed.\n",
+              "Details: ", conditionMessage(e), "\n",
+              "Please try again later."
+            )
+            return(NULL)
+          }
+        )
+        
+        if (is.null(istat.flve)) {
+          return(invisible(NULL))
+        }
+        
         istat.flve <- as.data.frame(istat.flve)
 
         # removal of unavailable datasets
@@ -663,14 +715,14 @@ shinyIstat <- function(){
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_15"
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_16"
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_9"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_4"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_5"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_6"
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_4" #perchè giallo
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_5" #perchè bianco
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_6" #perchè bianco
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_5"
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_6"
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_7"
                             #                   ,"117_266_DF_DCSC_FIDCOMM_3"
-                            #                   ,"117_266_DF_DCSC_FIDCOMM_4"
+                            #                   ,"117_266_DF_DCSC_FIDCOMM_4" #perchè giallo
                             #                   ,"14_121_DF_DCCV_TRASPUB_1"
                             #                   ,"14_166_DF_DCCV_INTBONRUM_1"
                             #                   ,"14_167_DF_DCCV_MONINQACS_1"
@@ -843,9 +895,7 @@ shinyIstat <- function(){
                             ,"DF_DIFF_REPORT"
                             , "DF_TEST_DCIS_ABORTISPONTL"))
 
-        agencyId <- istat.flve$agencyID
         ID <- istat.flve$id
-        version <- istat.flve$version
 
         if (langve == "ita") {
           if ("Name.it" %in% colnames(istat.flve)) {
@@ -857,84 +907,125 @@ shinyIstat <- function(){
           if ("Name.en" %in% colnames(istat.flve)) {
             Name <- istat.flve$Name.en
           } else {
-            stop("La colonna Name.en non esiste nel dataframe.")
+            stop("Column Name.en does not exist in the dataframe.")
           }
         } else {
           stop("Wrong language parameter. Select 'ita' for Italian or 'eng' for English.")
         }
 
-        Data_e <- data.frame(agencyId, ID, version, Name)
+        Data_e <- data.frame(ID, Name)
 
         return(Data_e)
       }
 
-      ################# search i.stat
-      search_i_stat <- function(keywords, lang = "ita") {
+      ################# search i_stat
 
-        istat.fl <- rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow")
-        istat.fl <- as.data.frame(istat.fl)
+      search_i_stat <- function(keywordsvi, langi = "ita") {
 
-        #istat.flvi <- istat.flvi %>%
-        #  filter(!id %in% "14_121")
+        if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+        
+        istat.flvi <- tryCatch(
+          rsdmx::readSDMX(providerId = "ISTAT_LEGACY", resource = "dataflow"),
+          error = function(e) {
+            message(
+              "The server is currently unavailable or has changed.\n",
+              "Details: ", conditionMessage(e), "\n",
+              "Please try again later or use the functions based on the new ISTAT provider (search_istatdata)."
+            )
+            return(NULL)
+          }
+        )
+        
+        if (is.null(istat.flvi)) {
+          return(invisible(NULL))
+        }
+        
+        istat.flvi <- as.data.frame(istat.flvi)
 
-        if (lang == "ita") {
+        if (langi == "ita") {
           name_column <- "Name.it"
-        } else if (lang == "eng") {
+        } else if (langi == "eng") {
           name_column <- "Name.en"
         } else {
           stop("Wrong language parameter. Use 'ita' for Italian and 'eng' for English.")
         }
 
-        search_keyword <- function(keyword) {
-          grepl(keyword, istat.fl[[name_column]], ignore.case = TRUE)
+        search_keyword <- function(keywordsvi) {
+          grepl(keywordsvi, istat.flvi[[name_column]], ignore.case = TRUE)
         }
 
-        if (length(keywords) == 1) {
+        if (length(keywordsvi) == 1) {
 
-          matches_any <- search_keyword(keywords)
-          id_any <- istat.fl$id[matches_any]
-          name_any <- istat.fl[[name_column]][matches_any]
+          matches_any <- search_keyword(keywordsvi)
+          id_any <- istat.flvi$id[matches_any]
+          name_any <- istat.flvi[[name_column]][matches_any]
           match_any <- cbind(id_any, name_any)
 
-          if (nrow(match_any) == 0 && lang == "ita") {
+          if (nrow(match_any) == 0 && langi == "ita") {
             message("Non ci sono dataset contenenti la parola chiave inserita.")
-          } else if (nrow(match_any) == 0 && lang == "eng") {
+          } else if (nrow(match_any) == 0 && langi == "eng") {
             message("There are no dataset including that keyword.")
           }
           return(list(all_matches = match_any, any_matches = NULL))
 
         } else {
 
-          index_list <- lapply(keywords, function(k) grep(k, istat.fl[[name_column]], ignore.case = TRUE))
+          index_list <- lapply(keywordsvi, function(k) grep(k, istat.flvi[[name_column]], ignore.case = TRUE))
           index_all <- Reduce(intersect, index_list)
-          id_all <- istat.fl$id[index_all]
-          name_all <- istat.fl[[name_column]][index_all]
+          id_all <- istat.flvi$id[index_all]
+          name_all <- istat.flvi[[name_column]][index_all]
           match_all <- cbind(id_all, name_all)
 
-          matches_any <- sapply(keywords, search_keyword)
+          matches_any <- sapply(keywordsvi, search_keyword)
           matches_any <- apply(matches_any, 1, any)
-          id_any <- istat.fl$id[matches_any]
-          name_any <- istat.fl[[name_column]][matches_any]
+          id_any <- istat.flvi$id[matches_any]
+          name_any <- istat.flvi[[name_column]][matches_any]
           match_any <- cbind(id_any, name_any)
 
-          if (nrow(match_all) == 0 && lang == "ita") {
+          if (nrow(match_all) == 0 && langi == "ita") {
             message("Non ci sono dataset contenenti la parola chiave inserita.")
-          } else if (nrow(match_all) == 0 && lang == "eng") {
+          } else if (nrow(match_all) == 0 && langi == "eng") {
             message("There are no datasets including all keywords")
           }
           return(list(all_matches = match_all, any_matches = match_any))
         }
       }
 
-      ################# search istatdata
-      search_istatdata <- function(keywords, lang = "ita") {
+      ################# search_istatdata
 
-        link <- "https://esploradati.istat.it/SDMXWS/rest/dataflow"
-        istat.fl <- rsdmx::readSDMX(link)
-        istat.fl <- as.data.frame(istat.fl)
+      search_istatdata <- function(keywordsve, lange = "ita") {
+       
+         if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+        
+        istat.flve <- tryCatch(
+          rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow"),
+          error = function(e) {
+            message(
+              "The server is currently unavailable or has changed.\n",
+              "Details: ", conditionMessage(e), "\n",
+              "Please try again later."
+            )
+            return(NULL)
+          }
+        )
+        
+        if (is.null(istat.flve)) {
+          return(invisible(NULL))
+        }
+        
+        istat.flve <- as.data.frame(istat.flve)
 
-        # removal of unavailable datasets
-        istat.fl <- istat.fl %>%
+        istat.flve <- istat.flve %>%
           filter(!id %in% c("152"
                             #                    "111_263_DF_DCSC_FIDIMPRMAN_11"
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_12"
@@ -943,14 +1034,14 @@ shinyIstat <- function(){
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_15"
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_16"
                             #                   ,"111_263_DF_DCSC_FIDIMPRMAN_9"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_4"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_5"
-                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_6"
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_4" #perchè giallo
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_5" #perchè bianco
+                            #                   ,"111_40_DF_DCSC_FIDIMPRCOSTR_6" #perchè bianco
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_5"
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_6"
                             #                   ,"117_262_DF_DCSC_FIDIMPRSERV_7"
                             #                   ,"117_266_DF_DCSC_FIDCOMM_3"
-                            #                   ,"117_266_DF_DCSC_FIDCOMM_4"
+                            #                   ,"117_266_DF_DCSC_FIDCOMM_4" #perchè giallo
                             #                   ,"14_121_DF_DCCV_TRASPUB_1"
                             #                   ,"14_166_DF_DCCV_INTBONRUM_1"
                             #                   ,"14_167_DF_DCCV_MONINQACS_1"
@@ -1123,76 +1214,60 @@ shinyIstat <- function(){
                             ,"DF_DIFF_REPORT"
                             , "DF_TEST_DCIS_ABORTISPONTL"))
 
-        if (lang == "ita") {
+
+        if (lange == "ita") {
           name_column <- "Name.it"
-        } else if (lang == "eng") {
+        } else if (lange == "eng") {
           name_column <- "Name.en"
         } else {
           stop("Wrong language parameter. Use 'ita' for Italian and 'eng' for English.")
         }
 
-        search_keyword <- function(keyword) {
-          grepl(keyword, istat.fl[[name_column]], ignore.case = TRUE)
+        search_keyword <- function(keywordsve) {
+          grepl(keywordsve, istat.flve[[name_column]], ignore.case = TRUE)
         }
 
-        all_matches <- list()
-        match_all_keywords <- NULL
+        if (length(keywordsve) == 1) {
 
-        if (length(keywords) == 1) {
-          matches <- grep(keywords, istat.fl[[name_column]], ignore.case = TRUE)
-          if (length(matches) == 0) {
-            if (lang == "ita") {
-              message("Non ci sono dataset contenenti la parola chiave inserita.")
-            } else {
-              message("There are no datasets including that keyword.")
-            }
-            return(NULL)
+          matches_any <- search_keyword(keywordsve)
+          id_any <- istat.flve$id[matches_any]
+          name_any <- istat.flve[[name_column]][matches_any]
+          match_any <- cbind(id_any, name_any)
+
+          if (nrow(match_any) == 0 && lange == "ita") {
+            message("Non ci sono dataset contenenti la parola chiave inserita.")
+          } else if (nrow(match_any) == 0 && lange == "eng") {
+            message("There are no dataset including that keyword.")
           }
-          agencyId <- istat.fl$agencyID[matches]
-          id <- istat.fl$id[matches]
-          version <- istat.fl$version[matches]
-          name <- istat.fl[[name_column]][matches]
-          match <- data.frame(agencyId = agencyId, id = id, version = version, name = name, stringsAsFactors = FALSE)
-          return(list(all_matches = NULL, match_all_keywords = match))
+          return(list(all_matches = match_any, any_matches = NULL))
 
-        } else if (length(keywords) > 1) {
-          index_list <- lapply(keywords, function(k) grep(k, istat.fl[[name_column]], ignore.case = TRUE))
-          index_all_keywords <- Reduce(intersect, index_list)
+        } else {
 
-          if (length(index_all_keywords) > 0) {
-            agencyId_all_keywords <- istat.fl$agencyID[index_all_keywords]
-            id_all_keywords <- istat.fl$id[index_all_keywords]
-            version_all_keywords <- istat.fl$version[index_all_keywords]
-            name_all_keywords <- istat.fl[[name_column]][index_all_keywords]
-            match_all_keywords <- data.frame(agencyId = agencyId_all_keywords, id = id_all_keywords, version = version_all_keywords, name = name_all_keywords, stringsAsFactors = FALSE)
-          }
+          index_list <- lapply(keywordsve, function(k) grep(k, istat.flve[[name_column]], ignore.case = TRUE))
+          index_all <- Reduce(intersect, index_list)
+          id_all <- istat.flve$id[index_all]
+          name_all <- istat.flve[[name_column]][index_all]
+          match_all <- cbind(id_all, name_all)
 
-          for (kw in keywords) {
-            matches <- grep(kw, istat.fl[[name_column]], ignore.case = TRUE)
-            agencyId <- istat.fl$agencyID[matches]
-            id <- istat.fl$id[matches]
-            version <- istat.fl$version[matches]
-            name <- istat.fl[[name_column]][matches]
-            match <- data.frame(agencyId = agencyId, id = id, version = version, name = name, stringsAsFactors = FALSE)
-            all_matches[[kw]] <- match
+          matches_any <- sapply(keywordsve, search_keyword)
+          matches_any <- apply(matches_any, 1, any)
+          id_any <- istat.flve$id[matches_any]
+          name_any <- istat.flve[[name_column]][matches_any]
+          match_any <- cbind(id_any, name_any)
+
+          if (nrow(match_all) == 0 && lange == "ita") {
+            message("Non ci sono dataset contenenti la parola chiave inserita.")
+          } else if (nrow(match_all) == 0 && lange == "eng") {
+            message("There are no datasets including all keywords")
+          }else{
+            return(list(all_matches = match_all, any_matches = match_any))
           }
 
-          # Controllo aggiuntivo per il caso in cui match_all_keywords sia NULL
-          if (is.null(match_all_keywords) || nrow(match_all_keywords) == 0) {
-            if (lang == "ita") {
-              message("Non ci sono dataset contenenti tutte le parole chiave inserite.")
-            } else {
-              message("There are no datasets including all keywords.")
-            }
-            return(NULL)
-          } else {
-            return(list(all_matches = all_matches, match_all_keywords = match_all_keywords))
-          }
         }
       }
 
+      ################# get i_stat
 
-      ################# get i.stat
       get_i_stat <- function(id_dataset,
                              start_period = NULL,
                              end_period = NULL,
@@ -1201,42 +1276,121 @@ shinyIstat <- function(){
                              xlsx = FALSE,
                              lang = "both") {
 
+        if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+
         if (!is.null(start_period) & !is.null(end_period) & isTRUE(recent)) {
           stop("Use recent = TRUE for data from last 10 years.")
         }
+        
 
-        dati<-NULL
-
-        if (is.null(start_period) & is.null(end_period) & !isTRUE(recent)) {
+        if (is.null(start_period) & is.null(end_period)& !isTRUE(recent)) {
           result <- try({
-            dati <- rsdmx::readSDMX(providerId = "ISTAT", resource = "data",
-                                    flowRef    = id_dataset,
-                                    dsd        = TRUE)
-            dati <- as.data.frame(dati, labels = TRUE)
+          dati <- readSDMX(providerId = "ISTAT_LEGACY", resource = "data",
+                           flowRef = id_dataset, dsd = TRUE)
+          dati <- as.data.frame(dati, labels = TRUE)
           }, silent = FALSE)
 
         } else if (!is.null(start_period) & !is.null(end_period)) {
           result <- try({
-
-            dati <- rsdmx::readSDMX(providerId = "ISTAT", resource = "data",
-                                    flowRef  = id_dataset,
-                                    dsd = TRUE, start = start_period, end = end_period)
-            dati <- as.data.frame(dati, labels = TRUE)
+          dati <- readSDMX(providerId = "ISTAT_LEGACY", resource = "data",
+                           flowRef = id_dataset, dsd = TRUE, start = start_period, end = end_period)
+          dati <- as.data.frame(dati, labels = TRUE)
           }, silent = FALSE)
 
         } else if (isTRUE(recent)) {
 
           result <- try({
-            dati <- rsdmx::readSDMX(providerId = "ISTAT", resource = "data",
-                                    flowRef       = id_dataset,
-                                    dsd   = TRUE,
-                                    start = as.numeric(format(Sys.Date(), "%Y")) - 10,
-                                    end   = as.numeric(format(Sys.Date(), "%Y")))
-            dati <- as.data.frame(dati, labels = TRUE)
+
+          dati <- readSDMX(providerId = "ISTAT_LEGACY", resource = "data",
+                           flowRef = id_dataset,
+                           dsd = TRUE,
+                           start = as.numeric(format(Sys.Date(), "%Y")) - 10,
+                           end = as.numeric(format(Sys.Date(), "%Y")))
+          dati <- as.data.frame(dati, labels = TRUE)
+          }, silent = FALSE)
+        }
+
+        if (inherits(result, "try-error")) {
+          message(
+            "Unable to retrieve dataset '", id_dataset, "' from dati.istat.it. ",
+            "The dataset may not exist, may have changed, or the service may be temporarily unavailable."
+          )
+          return(invisible(NULL))
+        }
+
+        if (lang == "ita") {
+          dati <- dati[, !grepl("\\.en$", names(dati))]
+        } else if (lang == "eng") {
+          dati <- dati[, !grepl("\\.it$", names(dati))]
+        }
+
+        if (isTRUE(csv) & isTRUE(xlsx)) {
+          stop("Choose csv OR xlsx")
+        } else if (isTRUE(xlsx)) {
+          write_xlsx(dati, "Dataset.xlsx")
+          return(dati)
+        } else if (isTRUE(csv)) {
+          write.csv(dati, "Dataset.csv")
+          return(dati)
+        } else {
+          return(dati)
+        }
+      }
+
+      ################# get_istatdata
+
+      get_istatdata <- function(id_dataset,
+                             start = NULL,
+                             end = NULL,
+                             recent = FALSE,
+                             csv = FALSE,
+                             xlsx = FALSE,
+                             lang = "both") {
+        
+        if (!curl::has_internet()) {
+          message(
+            "No Internet connection available."
+          )
+          return(invisible(NULL))
+        }
+
+        if (!is.null(start) & !is.null(end) & isTRUE(recent)) {
+          stop("Use recent = TRUE for data from last 10 years.")
+        }
+
+        if (is.null(start) & is.null(end) & !isTRUE(recent)) {
+          result <- try({
+          dati <- readSDMX(providerId = "ISTAT",
+                           resource = "data",
+                           flowRef = id_dataset,
+                           dsd = TRUE)
+          dati <- as.data.frame(dati, labels = TRUE)
           }, silent = FALSE)
 
-        } else {
-          stop("Please provide either a date range or set recent = TRUE.")
+        } else if (!is.null(start) & !is.null(end)) {
+          result <- try({
+          dati <- readSDMX(providerId = "ISTAT", resource = "data",
+                           flowRef = id_dataset,
+                           dsd = TRUE,
+                           start = start,
+                           end = end)
+          dati <- as.data.frame(dati, labels = TRUE)
+          }, silent = FALSE)
+
+        } else if (isTRUE(recent)) {
+          result <- try({
+
+          dati <- readSDMX(providerId = "ISTAT", resource = "data",
+                           flowRef = id_dataset, dsd = TRUE,
+                           start = as.numeric(format(Sys.Date(), "%Y")) - 10,
+                           end = as.numeric(format(Sys.Date(), "%Y")))
+          dati <- as.data.frame(dati, labels = TRUE)
+          }, silent = FALSE)
         }
 
         if (inherits(result, "try-error")) {
@@ -1244,57 +1398,30 @@ shinyIstat <- function(){
           return(NULL)
         }
 
-        dati <- switch(lang,
-                       "ita" = dati[, !grepl("\\.en$", names(dati))],
-                       "eng" = dati[, !grepl("\\.it$", names(dati))],
-                       dati)
+        if (lang == "ita") {
+          dati <- dati[, !grepl("\\.en$", names(dati))]
+        } else if (lang == "eng") {
+          dati <- dati[, !grepl("\\.it$", names(dati))]
+        }
 
 
         if (isTRUE(csv) & isTRUE(xlsx)) {
           stop("Choose csv OR xlsx")
         } else if (isTRUE(xlsx)) {
           write_xlsx(dati, "Dataset.xlsx")
+          return(dati)
         } else if (isTRUE(csv)) {
           write.csv(dati, "Dataset.csv")
+          return(dati)
         } else {
           return(dati)
         }
       }
 
-      ################# get istatdata
-      get_istatdata <- function(agencyId, dataset_id, version, start=NULL, end=NULL, recent_e=FALSE) {
-
-        base_url <- "https://esploradati.istat.it/SDMXWS/rest"
-
-        if (!is.null(start) & !is.null(end) & recent_e == FALSE){
-          url <- paste0(base_url, "/data/", agencyId, ",", dataset_id, ",", version, "/ALL/?detail=full&startPeriod=", start, "-01-01&endPeriod=", end, "-12-31&dimensionAtObservation=TIME_PERIOD")
-        } else if (is.null(start) & is.null(end) & recent_e == TRUE){
-          start <- as.numeric(format(Sys.Date(), "%Y"))-10
-          end <- as.numeric(format(Sys.Date(), "%Y"))
-          url <- paste0(base_url, "/data/", agencyId, ",", dataset_id, ",", version, "/ALL/?detail=full&startPeriod=", start, "-01-01&endPeriod=", end, "-12-31&dimensionAtObservation=TIME_PERIOD")
-        } else if (is.null(start) & is.null(end) & recent_e == FALSE){
-          url <- paste0(base_url, "/data/",agencyId, ",", dataset_id, ",", version, "/ALL/?detail=full&dimensionAtObservation=TIME_PERIOD")
-        } else {
-          stop("Wrong parameters. Use start and end to define a period or recent = TRUE to obtain data from last 10 years.")
-        }
-
-        print(paste("Requesting URL:", url))
-
-        result <- try({
-          sdmx_data <- readSDMX(url)
-          data <- as.data.frame(sdmx_data)
-        }, silent = FALSE)
-
-        if (inherits(result, "try-error")) {
-          warning("There is no dataset with the specified ID. If you found the ID through list or search functions, the dataset may not be available: it it exists, try with a similar ID.")
-          return(NULL)
-        }
-        return(data)
-      }
 
 
+      ################# get_unique_values
 
-      ################# get unique values
       get_unique_values <- function(df, exclude_columns = NULL) {
         unique_values_list <- list()
 
@@ -1312,7 +1439,6 @@ shinyIstat <- function(){
             unique_values_list[[colname]] <- NA
           }
         }
-
 
         return(unique_values_list)
       }
@@ -1337,7 +1463,10 @@ shinyIstat <- function(){
       dataset_e <- reactiveVal(NULL)
       result_df <- reactiveVal(NULL)
 
+
       ################ List
+
+      ######################## list_i
 
       observeEvent(input$load_data_i, {
         shinyjs::html("message_view_i", "")
@@ -1354,6 +1483,8 @@ shinyIstat <- function(){
       output$istat_table <- DT::renderDT({
         DT::datatable(istat_data(), options = list(pageLength = 10, scrollX = TRUE, dom="tp"))
       })
+
+      ######################## list_e
 
       observeEvent(input$load_data_e, {
         shinyjs::html("message_view_e", "")
@@ -1372,6 +1503,8 @@ shinyIstat <- function(){
 
       ################# Search
 
+      ######################## search_e
+
       observeEvent(input$search_i, {
 
         shinyjs::html("message_search_i", "")
@@ -1381,22 +1514,22 @@ shinyIstat <- function(){
         output$results_all <-DT::renderDT({data.frame(Result="...")})
         output$results_any <-DT::renderDT({data.frame(Result="...")})
 
-        keywords <- strsplit(input$keywords, ",\\s*")[[1]]
-        lang <- input$lang
+        keywordsvi <- strsplit(input$keywordsvi, ",\\s*")[[1]]
+        langi <- input$langi
 
-        result <- search_i_stat(keywords, lang)
+        resultvi <- search_i_stat(keywordsvi, langi)
 
         output$results_all <- DT::renderDT({
           DT::datatable(
-            if (is.null(result$all_matches) || nrow(result$all_matches) == 0) {
+            if (is.null(resultvi$all_matches) || nrow(resultvi$all_matches) == 0) {
 
-              if (lang == "ita") {
+              if (langi == "ita") {
                 data.frame(Results = "Non ci sono dataset contenenti tutte le parole chiave inserite.")
-              }else if(lang=="eng"){
+              }else if(langi=="eng"){
                 data.frame(Results = "There are no datasets containing all the entered keywords.")
               }
             } else {
-              as.data.frame(result$all_matches)
+              as.data.frame(resultvi$all_matches)
             },
             options = list(pageLength = 10, scrollX = TRUE, dom="tip"),
             colnames = c("ID", "Name"))
@@ -1407,15 +1540,15 @@ shinyIstat <- function(){
 
           DT::datatable(
 
-            if (is.null(result$any_matches) || nrow(result$any_matches) == 0) {
-              if (lang == "ita") {
+            if (is.null(resultvi$any_matches) || nrow(resultvi$any_matches) == 0) {
+              if (langi == "ita") {
                 data.frame(Results = "Non ci sono dataset contenenti almeno una delle parole chiave inserite.")
-              }else if(lang=="eng"){
+              }else if(langi=="eng"){
                 data.frame(Results = "There are no datasets containing at least one of the entered keywords.")
               }
 
             } else {
-              as.data.frame(result$any_matches)
+              as.data.frame(resultvi$any_matches)
             },
             options = list(pageLength = 10, scrollX = TRUE, dom="tip"),
             colnames = c("ID", "Name"))
@@ -1425,70 +1558,64 @@ shinyIstat <- function(){
         shinyjs::html("message_search_i", "<span style='color: forestgreen; font-size: 16px;'>Search completed. </span>")
       })
 
+      ######################## search_e
+
       observeEvent(input$search_e, {
-        result_df <- NULL
+
         shinyjs::html("message_search_e", "")
         shinyjs::show("message_search_e")
         shinyjs::html("message_search_e", "<span style='color: maroon; font-size: 16px;'>Searching... (it may take a while)</span>")
 
-        output$allKeywordsTable <- DT::renderDT({ data.frame(Result = "...") })
-        output$someKeywordsTable <- DT::renderDT({ data.frame(Result = "...") })
+        output$allKeywordsTable <-DT::renderDT({data.frame(Result="...")})
+        output$someKeywordsTable <-DT::renderDT({data.frame(Result="...")})
 
-        keywords <- unlist(strsplit(input$keywords_e, ",\\s*"))
-        lang <- input$lang
+        keywordsve <- strsplit(input$keywordsve, ",\\s*")[[1]]
+        lange <- input$lange
 
-        results <- search_istatdata(keywords, lang)
+        resultve <- search_istatdata(keywordsve, lange)
 
-        # Controllo per le parole chiave in match_all_keywords
         output$allKeywordsTable <- DT::renderDT({
-          if (is.null(results) || is.null(results$match_all_keywords)) {
+          DT::datatable(
+            if (is.null(resultve$all_matches) || nrow(resultve$all_matches) == 0) {
 
-            # Messaggio di assenza di risultati
-            if (lang == "ita") {
-              data.frame(Results = "Non ci sono dataset contenenti tutte le parole chiave inserite.")
-            } else if (lang == "eng") {
-              data.frame(Results = "There are no datasets containing all the entered keywords.")
-            }
-          } else {
-            as.data.frame(results$match_all_keywords)
-          }
+              if (lange == "ita") {
+                data.frame(Results = "Non ci sono dataset contenenti tutte le parole chiave inserite.")
+              }else if(lange=="eng"){
+                data.frame(Results = "There are no datasets containing all the entered keywords.")
+              }
+            } else {
+              as.data.frame(resultve$all_matches)
+            },
+            options = list(pageLength = 10, scrollX = TRUE, dom="tip"),
+            colnames = c("ID", "Name"))
+
         })
 
-        output$someKeywordsTable <- DT::renderDT({
-          if (is.null(results) || is.null(results$all_matches) || length(results$all_matches) == 0) {
-            if (lang == "ita") {
-              data.frame(Results = "Non ci sono dataset contenenti almeno una delle parole chiave inserite.")
-            } else if (lang == "eng") {
-              data.frame(Results = "There are no datasets containing at least one of the entered keywords.")
-            }
-          } else {
-            all_matches <- results$all_matches
+        output$someKeywordsTable <-DT::renderDT({
 
-            # Assicurati che all_matches sia una lista e non NULL
-            if (is.list(all_matches) && length(all_matches) > 0) {
-              result_df <- do.call(rbind, all_matches)
+          DT::datatable(
 
-              if (!is.null(results$match_all_keywords)) {
-                all_ids <- unique(results$match_all_keywords$id)
-                result_df <- result_df[!result_df$id %in% all_ids, ]
+            if (is.null(resultve$any_matches) || nrow(resultve$any_matches) == 0) {
+              if (lange == "ita") {
+                data.frame(Results = "Non ci sono dataset contenenti almeno una delle parole chiave inserite.")
+              }else if(lange=="eng"){
+                data.frame(Results = "There are no datasets containing at least one of the entered keywords.")
               }
 
-              DT::datatable(
-                result_df,
-                options = list(pageLength = 10, scrollX = TRUE, dom = "tip"),
-                colnames = c("agencyId", "ID", "version", "Name")
-              )
             } else {
-              data.frame(Results = "Non ci sono risultati da mostrare.")
-            }
-          }
+              as.data.frame(resultve$any_matches)
+            },
+            options = list(pageLength = 10, scrollX = TRUE, dom="tip"),
+            colnames = c("ID", "Name"))
+
         })
 
         shinyjs::html("message_search_e", "<span style='color: forestgreen; font-size: 16px;'>Search completed. </span>")
       })
 
+      ################# Get
 
-      ################# Get_i
+      ######################## Get_i
 
       observeEvent(input$show_i, {
         shinyjs::html("variables_i", "")
@@ -1497,7 +1624,6 @@ shinyIstat <- function(){
 
         dataset(NULL)
         get_i <- NULL
-
 
         if (input$data_option_i == "range_data_i") {
           get_i <- get_i_stat(trimws(input$id_dataset),
@@ -1512,9 +1638,10 @@ shinyIstat <- function(){
                               lang = input$lang)
 
         } else if (input$data_option_i == "complete_i") {
-          get_i <- get_i_stat(trimws(input$id_dataset), lang = input$lang)
+          get_i <- get_i_stat(trimws(input$id_dataset),
+                              lang = input$lang)
         }
-        dataset(get_i)
+          dataset(get_i)
 
         if (is.null(dataset())) {
           shinyjs::html("variables_i", "<span style='color: red; font-size: 16px;'>There is no dataset with the specified ID. If you found the ID through list or search functions, the dataset may not be available: it it exists, try with a similar ID.</span>")
@@ -1570,10 +1697,11 @@ shinyIstat <- function(){
           write.xlsx(dataset(), file)
         } )
 
-
-      #################### Get_e
+      ######################## Get_e
 
       observeEvent(input$show_e, {
+        variables_e<- reactiveVal(NULL)
+
         shinyjs::html("variables_e", "")
         shinyjs::show("variables_e")
         shinyjs::html("variables_e", "<span style='color: maroon; font-size: 16px;'>Downloading... (downloading may take a while)</span>")
@@ -1581,45 +1709,50 @@ shinyIstat <- function(){
         dataset_e(NULL)
         get_e <- NULL
 
-        if (input$data_option_e == "range_data_e") {
-          get_e <- get_istatdata(input$agencyId,
-                                 input$dataset_id,
-                                 input$version,
-                                 start = input$start,
-                                 end = input$end)
-
-        } else if (input$data_option_e == "recent_e") {
-
-          get_e <- get_istatdata(input$agencyId,
-                                 input$dataset_id,
-                                 input$version,
-                                 recent_e = TRUE
-          )
-
-        } else if (input$data_option_e == "complete_e") {
-          get_e <- get_istatdata(input$agencyId,
-                                 input$dataset_id,
-                                 input$version)
-        }
-        dataset_e(get_e)
 
 
-        if (is.null(dataset_e())) {
-          shinyjs::html("variables_e", "<span style='color: red; font-size: 16px;'>There is no dataset with the specified ID. If you found the ID through list or search functions, the dataset may not be available: it it exists, try with a similar ID.</span>")
-        }else{
+          if (input$data_option_e == "range_data_e") {
+            get_e <- get_istatdata(trimws(input$dataset_id),
+                                start = input$start,
+                                end = input$end,
+                                lang = input$lang)
 
-          output$variables_e <- renderPrint({
-            df_columns_e <- get_unique_values(dataset_e(), exclude_columns = c("REF_AREA", "obsValue"))
-            unique_ref_area_e <- length(unique(dataset_e()$REF_AREA))
+          } else if (input$data_option_e == "recent_e") {
 
-            results_combined_e <- list(
-              "dataset" = df_columns_e,
-              "Count of unique values in 'REF_AREA'" = unique_ref_area_e
-            )
-            results_combined_e
-          })
-        }
+            get_e <- get_istatdata(trimws(input$dataset_id),
+                                recent = TRUE,
+                                lang = input$lang)
 
+          } else if (input$data_option_e == "complete_e") {
+            get_e <- get_istatdata(trimws(input$dataset_id),
+                                lang = input$lang)
+          }
+
+          dataset_e(get_e)
+
+
+
+
+          if (is.null(dataset_e())) {
+
+            shinyjs::html("variables_e", "<span style='color: red; font-size: 16px;'>There is no dataset with the specified ID. If you found the ID through list or search functions, the dataset may not be available: it it exists, try with a similar ID.</span>")
+
+          } else {
+
+            output$variables_e <- renderPrint({
+              df_columns_e <- get_unique_values(dataset_e(), exclude_columns = c("REF_AREA", "REF_AREA_label.it", "REF_AREA_label.en", "obsValue"))
+              unique_ref_area_e <- length(unique(dataset_e()$REF_AREA))
+              results_combined_e <- list(
+                "dataset" = df_columns_e,
+                "Count of unique values in 'REF_AREA'" = unique_ref_area_e
+              )
+              results_combined_e
+            })
+          }
+      })
+
+      output$dati_e <- DT::renderDT({
+        datatable(dataset_e(), options = list(pageLength = 10, scrollX = TRUE))
       })
 
       observeEvent(input$save_e, {
@@ -1653,12 +1786,6 @@ shinyIstat <- function(){
         content = function(file) {
           write.xlsx(dataset_e(), file)
         } )
-
-      output$dati_e <- DT::renderDT({
-        datatable(dataset_e(), options = list(pageLength = 10, scrollX = TRUE))
-      })
-
-
 
       ################# Filter
 
@@ -1740,6 +1867,7 @@ shinyIstat <- function(){
           write.xlsx(res_filter$filtered(), file)
         }
       )
+
 
       ###################### Plots
       observe({
@@ -1825,10 +1953,12 @@ shinyIstat <- function(){
         }
         print(p)
       })
+
+
       ######################
       observe_helpers()
     }
     shinyApp(ui, server)
-#  }
-}
 
+  }
+}

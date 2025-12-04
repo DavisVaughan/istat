@@ -13,10 +13,10 @@ search_istatdata(keywords,
 \item{lang}{language parameter for labels ("ita" for Italian, "eng" for English)}
 }
 \value{
-It returns a list of data sets containing the keyword(s) with their agencyId, id, version and name.
+It returns a list of data sets containing the keyword(s) with their ids and names.
 }
 \description{
-Search IstatData data sets by keywords. To download data sets use "get_istatdata" function and insert agencyId, id, version.
+Search IstatData data sets by keywords. To download data sets use "get_istatdata" function and insert data set ids.
 }
 \note{
 Searching may take some time. Future versions will speed up the process.

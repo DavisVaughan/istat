@@ -4,37 +4,54 @@
 #'
 #' @param lang language parameter for labels ("ita" for Italian, "eng" for English)
 #'
-#' @return It returns the complete list of available data sets from I.Stat with their id and name.
+#' @return It returns the complete list of available data sets from I.Stat with their ids and names.
 #' @export
 #'
 #' @examples \donttest{list_i_stat()}
 list_i_stat <- function(lang = "ita") {
-
-  istat.fl <- rsdmx::readSDMX(providerId = "ISTAT", resource = "dataflow")
+  
+  if (!curl::has_internet()) {
+    message(
+      "No Internet connection available."
+    )
+    return(invisible(NULL))
+  }
+  
+  istat.fl <- tryCatch(
+    rsdmx::readSDMX(providerId = "ISTAT_LEGACY", resource = "dataflow"),
+    error = function(e) {
+      message(
+        "The server is currently unavailable or has changed.\n",
+        "Details: ", conditionMessage(e), "\n",
+        "Please try again later or use the functions based on the new ISTAT provider (list_istatdata)."
+      )
+      return(NULL)
+    }
+  )
+  
+  if (is.null(istat.fl)) {
+    return(invisible(NULL))
+  }
+  
   istat.fl <- as.data.frame(istat.fl)
-
-  #istat.fl <- istat.fl %>% 
-  #  filter(!id %in% "14_121")
-   
+  
   ID <- istat.fl$id
-
+  
   if (lang == "ita") {
     if ("Name.it" %in% colnames(istat.fl)) {
       Name <- istat.fl$Name.it
     } else {
-      stop("La colonna Name.it non esiste nel dataframe.")
+      stop("Column `Name.it` not found in the returned dataset.", call. = FALSE)
     }
   } else if (lang == "eng") {
     if ("Name.en" %in% colnames(istat.fl)) {
       Name <- istat.fl$Name.en
     } else {
-      stop("La colonna Name.en non esiste nel dataframe.")
+      stop("Column `Name.en` not found in the returned dataset.", call. = FALSE)
     }
   } else {
-    stop("Wrong language parameter. Select 'ita' for Italian or 'eng' for English.")
+    stop("Wrong language parameter. Use 'ita' or 'eng'.", call. = FALSE)
   }
-
-  Data <- data.frame(ID, Name)
-
-  return(Data)
+  
+  data.frame(ID = ID, Name = Name)
 }
