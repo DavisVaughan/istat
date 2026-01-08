@@ -37,7 +37,7 @@ list_istatdata <- function(lang = "ita") {
     
   # removal of unavailable datasets
   istat.fl <- istat.fl %>%
-     filter(!id %in% c("152"
+     filter(!.data$id %in% c("152"
     #                   "111_263_DF_DCSC_FIDIMPRMAN_11"
     #                   ,"111_263_DF_DCSC_FIDIMPRMAN_12"
     #                   ,"111_263_DF_DCSC_FIDIMPRMAN_13"
