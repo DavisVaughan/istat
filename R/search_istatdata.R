@@ -44,7 +44,7 @@ search_istatdata <- function(keywords, lang = "ita") {
   istat.fl <- as.data.frame(istat.fl)
 
   istat.fl <- istat.fl %>%
-    filter(!id %in% c("152"
+    filter(!.data$id %in% c("152"
                       #                    "111_263_DF_DCSC_FIDIMPRMAN_11"
                       #                   ,"111_263_DF_DCSC_FIDIMPRMAN_12"
                       #                   ,"111_263_DF_DCSC_FIDIMPRMAN_13"
